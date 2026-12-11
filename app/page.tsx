@@ -49,6 +49,7 @@ function whatsappOrderUrl(phone: string, message: string) {
 
 function optimizedCatalogImage(src: string) {
   const optimized: Record<string, string> = {
+    "/api/media/asset-public-25445a16-4438-4a3d-ae41-2db5c5a59133.png": "/gmpaonyx-logo-v1.webp",
     "/api/media/asset-public-53f33276-cfee-4884-b3a1-402b280d1c4e.png": "/gmpaonyx-collection-background.webp",
     "/api/media/asset-public-92bac58b-6626-4efe-a3b6-ccf5ff4b49e5.png": "/gmpaonyx-hero.webp",
     "/api/media/asset-public-639dfca1-7c81-4fa0-bdfb-5f7fef85e89d.png": "/gmpaonyx-collection.webp",
@@ -205,6 +206,8 @@ export default function Home({
     [filter, setFilter] = useState("TODOS"),
     [audience, setAudience] = useState<"all" | "men" | "women">("all"),
     [catalogLoading, setCatalogLoading] = useState(!startAdmin && !instantDemo),
+    [catalogFailed, setCatalogFailed] = useState(false),
+    [catalogAttempt, setCatalogAttempt] = useState(0),
     [singleCatalog, setSingleCatalog] = useState(false),
     [adminLoading, setAdminLoading] = useState(startAdmin),
     [adminError, setAdminError] = useState(""),
@@ -258,7 +261,9 @@ export default function Home({
       return;
     }
     let mounted = true;
+    let controller: AbortController | undefined;
     setCatalogLoading(true);
+    setCatalogFailed(false);
     const tenantSlug = customerSubdomain(location.hostname);
     setSingleCatalog(Boolean(tenantSlug));
     if (tenantSlug === "gmpaonyx")
@@ -281,6 +286,7 @@ export default function Home({
         Date.now() - Number(cached.savedAt || 0) < 24 * 60 * 60 * 1000
       ) {
         const next = normalizeStore(cached.store);
+        prioritizeImage(optimizedCatalogImage(next.logoUrl));
         prioritizeImage(next.heroImage.split("|||")[0] || "");
         prioritizeImage(next.collectionBackgroundImage);
         setProducts(cached.products);
@@ -294,12 +300,33 @@ export default function Home({
     if (!showedCachedCatalog && !tenantSlug && slug === template) {
       setCatalogLoading(false);
     }
-    const refreshCatalog = () => fetch(`/api/catalog?slug=${encodeURIComponent(slug)}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => {
-        if (!mounted) return;
-        if (previewOverrideRef.current) return;
+    const refreshCatalog = async () => {
+      const url = `/api/catalog?slug=${encodeURIComponent(slug)}`;
+      const load = async (retry: boolean) => {
+        const request = new AbortController();
+        controller = request;
+        const timeout = window.setTimeout(() => request.abort(), 6000);
+        try {
+          const r = await fetch(url, {
+            signal: request.signal,
+            cache: retry ? "reload" : "default",
+          });
+          if (!r.ok) throw new Error("catalog_unavailable");
+          const data = await r.json();
+          if (!data?.store || !Array.isArray(data.products)) throw new Error("catalog_invalid");
+          return data;
+        } finally {
+          window.clearTimeout(timeout);
+        }
+      };
+      try {
+        const d = await load(false).catch((error) => {
+          if (!mounted) throw error;
+          return load(true);
+        });
+        if (!mounted || previewOverrideRef.current) return;
         const next = normalizeStore(d.store);
+        prioritizeImage(optimizedCatalogImage(next.logoUrl));
         prioritizeImage(next.heroImage.split("|||")[0] || "");
         prioritizeImage(next.collectionBackgroundImage);
         setProducts(d.products);
@@ -311,20 +338,23 @@ export default function Home({
             JSON.stringify({ savedAt: Date.now(), store: d.store, products: d.products }),
           );
         } catch {}
-      })
-      .catch(() => {})
-      .finally(() => {
+      } catch {
+        if (mounted && !previewOverrideRef.current && !showedCachedCatalog && (tenantSlug || slug !== template))
+          setCatalogFailed(true);
+      } finally {
         if (mounted) setCatalogLoading(false);
-      });
+      }
+    };
     // The demo already ships with its complete catalog. Let its visible images
     // start downloading first, then refresh saved customizations quietly.
     const refreshDelay = !tenantSlug && slug === template ? 1200 : 0;
     const refreshTimer = window.setTimeout(refreshCatalog, refreshDelay);
     return () => {
       mounted = false;
+      controller?.abort();
       window.clearTimeout(refreshTimer);
     };
-  }, [template, startAdmin]);
+  }, [template, startAdmin, catalogAttempt]);
   useEffect(() => {
     if (startAdmin) return;
     const requested = new URLSearchParams(location.search).get("apariencia");
@@ -577,6 +607,15 @@ export default function Home({
         <b>Cargando catálogo…</b>
       </main>
     );
+  if (catalogFailed)
+    return (
+      <main className="catalog-loading-screen" role="status">
+        <b>No se pudo cargar el catálogo</b>
+        <button type="button" onClick={() => setCatalogAttempt((attempt) => attempt + 1)}>
+          Reintentar
+        </button>
+      </main>
+    );
   const activeAppearance =
     appearanceOverride || store.storeAppearance || "dark";
   const homeLayout = homeLayoutSettings(store.categorySettings);
@@ -602,7 +641,7 @@ export default function Home({
       <header className="store-header">
         <a href="#top" className="store-logo">
           {store.logoUrl ? (
-            <img src={store.logoUrl} alt={store.name} />
+            <img src={optimizedCatalogImage(store.logoUrl)} alt={store.name} fetchPriority="high" />
           ) : isClothing ? (
             <b>{store.name}</b>
           ) : (
@@ -653,7 +692,7 @@ export default function Home({
             {store.logoUrl && (
               <img
                 className="hero-center-logo"
-                src={store.logoUrl}
+                src={optimizedCatalogImage(store.logoUrl)}
                 alt={store.name}
               />
             )}
@@ -889,7 +928,7 @@ export default function Home({
           <div className="catalog-footer-rule" />
           <div className="catalog-footer-center">
             <a className="catalog-footer-brand" href="#top">
-              {store.logoUrl ? <img src={store.logoUrl} alt={`Logo de ${store.name}`} /> : <i aria-hidden="true" />}
+              {store.logoUrl ? <img src={optimizedCatalogImage(store.logoUrl)} alt={`Logo de ${store.name}`} /> : <i aria-hidden="true" />}
               <b>{store.name}</b>
             </a>
             <p>Tu catálogo abierto las 24 horas</p>
