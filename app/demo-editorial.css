@@ -135,3 +135,120 @@ body main.storefront[data-editorial-demo] :is(.clothing-categories, .visual-cate
 body main.storefront[data-editorial-demo] :is(.clothing-categories, .visual-category-tabs) button > span {
   box-shadow: none !important;
 }
+/* A full-width logo row keeps the brand centered independently of the menu. */
+html body main.storefront[data-public-demo] .store-header:has(.template-links) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-rows: 52px auto !important;
+  height: auto !important;
+  min-height: 104px !important;
+  justify-items: stretch !important;
+  align-items: center !important;
+  gap: 4px 12px;
+  padding: 6px clamp(12px, 4vw, 64px) 10px !important;
+}
+
+html body main.storefront[data-public-demo] .store-header:has(.template-links) .store-logo {
+  grid-area: 1 / 1 / 2 / -1;
+  position: absolute !important;
+  inset: 6px auto auto 50% !important;
+  transform: translateX(-50%) !important;
+  min-height: 44px;
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+html body main.storefront[data-public-demo] .store-header .template-links {
+  grid-area: 2 / 1;
+  position: static !important;
+  transform: none !important;
+  justify-self: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+html body main.storefront[data-public-demo] .store-header > button {
+  grid-area: 2 / 2;
+  position: static !important;
+  transform: none !important;
+}
+
+.demo-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .48rem;
+  color: #fffaf1;
+}
+
+body main.storefront[data-editorial-demo] .hero-copy {
+  width: min(100%, 690px);
+  min-width: 0;
+}
+
+body main.storefront[data-editorial-demo] .hero-copy h1 {
+  max-inline-size: 13ch;
+  text-wrap: balance;
+}
+
+body main.storefront[data-editorial-demo="restaurantes"] .hero-copy h1 {
+  font-size: clamp(34px, 5.5vw, 70px) !important;
+  font-weight: 700 !important;
+}
+
+body main.storefront[data-editorial-demo="detalles-romanticos"] .hero-copy h1 {
+  font-size: clamp(44px, 7vw, 102px) !important;
+  font-style: italic !important;
+  letter-spacing: -.055em !important;
+}
+
+body main.storefront[data-editorial-demo="mujer"] .hero-copy h1 {
+  font-size: clamp(40px, 7vw, 100px) !important;
+  font-weight: 850 !important;
+}
+
+body main.storefront[data-editorial-demo="perfumeria"] .hero-copy h1 {
+  font-weight: 400 !important;
+  letter-spacing: -.055em !important;
+}
+
+body main.storefront[data-editorial-demo="postres"] .hero-copy h1 {
+  font-size: clamp(37px, 6vw, 80px) !important;
+  font-weight: 400 !important;
+}
+
+body main.storefront[data-editorial-demo] .hero-copy > .generic-hero-highlight {
+  font-family: var(--hero-highlight-font), Georgia, serif !important;
+  font-size: clamp(19px, 3vw, 37px) !important;
+  line-height: 1.14 !important;
+  font-style: normal !important;
+  text-shadow: none !important;
+}
+
+.demo-brand svg { width: 26px; height: 26px; flex: none; }
+html body main.storefront .demo-brand b {
+  font-family: var(--store-name-font), Arial, sans-serif !important;
+  font-size: clamp(19px, 3vw, 32px) !important;
+  line-height: 1 !important;
+  white-space: nowrap;
+}
+
+html body main.storefront .demo-brand-mesa b { letter-spacing: .16em !important; }
+.demo-brand-amor svg { color: #ffbecb; }
+html body main.storefront .demo-brand-amor b { letter-spacing: .02em !important; }
+html body main.storefront .demo-brand-lume b { letter-spacing: .25em !important; font-weight: 800 !important; }
+.demo-brand-luna svg { color: #ffdbb6; }
+html body main.storefront .demo-brand-eclat b { letter-spacing: .23em !important; }
+.demo-brand-eclat svg { color: #e9caf5; }
+.demo-brand-dulce svg { color: #ffd8a0; }
+html body main.storefront .demo-brand-detalle b { letter-spacing: .09em !important; }
+html body main.storefront .demo-brand-crunch b { font-family: var(--font-bebas), sans-serif !important; letter-spacing: .08em !important; }
+.demo-brand-crunch svg { color: #ffcf24; }
+
+@media (max-width: 760px) {
+  html body main.storefront[data-public-demo] .store-header .demo-mobile-switcher {
+    grid-area: 2 / 1;
+    position: static !important;
+    transform: none !important;
+    min-width: 0;
+  }
+}

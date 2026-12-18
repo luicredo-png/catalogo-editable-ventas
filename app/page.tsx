@@ -2,6 +2,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { templates, type TemplateKey } from "@/lib/catalog-templates";
 import { editableEditorialFonts, isEditorialDemo, withEditorialDemoDesign } from "@/lib/demo-editorial";
+import { DemoBrand } from "./demo-brand";
 import {
   generatedBusinessHeroDefaults,
   isGeneratedBusinessKey,
@@ -642,12 +643,15 @@ export default function Home({
        className={`storefront template-${activeTemplate} audience-view-${audience} ${visualEffects.card3d ? "catalog-3d" : ""} ${visualEffects.heroReveal ? "dia-hero" : ""} ${visualEffects.productSparkles ? "sparkle-products" : ""} appearance-${activeAppearance} hero-size-${homeLayout.heroSize} ${homeLayout.hidden.map((item) => `home-hide-${item}`).join(" ")} ${isFood ? "food-store" : ""} ${isClothing ? "clothing-store" : ""} mobile-cols-${store.mobileColumns} surface-${store.surfaceStyle} whatsapp-button-${store.buttonStyle} secondary-button-${store.secondaryButtonStyle} hero-button-${store.heroButtonStyle}`}
       style={style}
       data-editorial-demo={editorialDemo ? store.slug : undefined}
+      data-public-demo={!singleCatalog ? "" : undefined}
     >
       {notice && <div className="toast">{notice}</div>}
       <header className="store-header">
         <a href="#top" className="store-logo">
           {store.logoUrl ? (
             <img src={optimizedCatalogImage(store.logoUrl)} alt={store.name} fetchPriority="high" />
+          ) : !singleCatalog ? (
+            <DemoBrand slug={activeTemplate} name={store.name} />
           ) : isClothing ? (
             <b>{store.name}</b>
           ) : (
