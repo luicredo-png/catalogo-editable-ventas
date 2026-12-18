@@ -299,11 +299,11 @@ html body main.storefront :is(button, a).whatsapp-glow:active {
   translate: 0 2px;
 }
 
-body main.storefront[data-editorial-demo="ropa"] .clothing-entry {
+body main.storefront[data-editorial-demo="mujer"] .custom-cover {
   background-position: center 42% !important;
 }
 
-body main.storefront[data-editorial-demo="ropa"] .clothing-entry::after,
+body main.storefront[data-editorial-demo="mujer"] .custom-cover::after,
 body main.storefront[data-editorial-demo="zapatos-mujer"] .custom-cover::after {
   content: "";
   display: block;
@@ -318,13 +318,13 @@ body main.storefront[data-editorial-demo="zapatos-mujer"] .custom-cover::after {
   background-image: linear-gradient(90deg, #39262f45, transparent 30%), url("/demo-boutique/retro-vino.webp");
 }
 
-body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy,
-body main.storefront[data-editorial-demo="ropa"] .clothing-entry .store-search,
+body main.storefront[data-editorial-demo="mujer"] .hero-copy,
+body main.storefront[data-editorial-demo="mujer"] .custom-cover .store-search,
 body main.storefront[data-editorial-demo="zapatos-mujer"] .custom-cover > .store-search {
   z-index: 1;
 }
 
-body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy h1 {
+body main.storefront[data-editorial-demo="mujer"] .hero-copy h1 {
   max-inline-size: 10ch;
   font-size: clamp(46px, 7.6vw, 110px) !important;
   font-weight: 600 !important;
@@ -332,7 +332,7 @@ body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy h1 {
 }
 
 @media (max-width: 760px) {
-  body main.storefront[data-editorial-demo="ropa"] .clothing-entry::after,
+  body main.storefront[data-editorial-demo="mujer"] .custom-cover::after,
   body main.storefront[data-editorial-demo="zapatos-mujer"] .custom-cover::after {
     inset-inline-start: 24%;
     opacity: .62;
@@ -343,7 +343,7 @@ body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy h1 {
   }
 }
 
-body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy > em {
+body main.storefront[data-editorial-demo="mujer"] .hero-copy > em {
   font-family: var(--hero-highlight-font), Georgia, serif !important;
 }
 html body main.storefront .demo-brand b {

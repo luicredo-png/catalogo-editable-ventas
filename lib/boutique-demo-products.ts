@@ -9,7 +9,7 @@ function product(id: number, name: string, category: string, description: string
 }
 
 export const boutiqueDemoProducts: Partial<Record<string, TemplateProduct[]>> = {
-  ropa: [
+  mujer: [
     product(-8101, "Blazer de lino marfil", "SASTRERÍA", "Corte relajado y solapa clásica.", 189, "blazer-marfil", clothing),
     product(-8102, "Vestido midi satinado negro", "VESTIDOS", "Caída suave y silueta recta.", 159, "vestido-saten", clothing),
     product(-8103, "Chaleco sastre grafito", "SASTRERÍA", "Corte entallado con botones al frente.", 109, "chaleco-sastre", clothing),
