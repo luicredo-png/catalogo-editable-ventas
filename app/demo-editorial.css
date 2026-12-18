@@ -1,3 +1,11 @@
+.collection-video-layer.collection-video-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.collection-video-layer.collection-video-repeat {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 body main.storefront[data-editorial-demo] {
   background: var(--store-bg) !important;
 }

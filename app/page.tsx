@@ -504,6 +504,7 @@ export default function Home({
     products[0]?.image ||
     "";
   const collectionVideo = isVideoMedia(store.collectionBackgroundImage);
+  const repeatedCollectionVideo = collectionVideo && !singleCatalog && activeTemplate === "ropa" && store.slug === "ropa";
   const coverPreviewMedia=store.heroImage.split("|||").filter(Boolean)[0]||"";
   const heroColors = heroColorSettings(store.categorySettings, store);
   const catalogSearch = searchSettings(store.categorySettings, activeTemplate);
@@ -895,17 +896,7 @@ export default function Home({
         )}
         {collectionVideo && (
           <>
-            <div className="collection-video-layer" aria-hidden="true">
-              <video
-                className="collection-background-video"
-                src={store.collectionBackgroundImage}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-              />
-            </div>
+            <CollectionVideoLayer src={store.collectionBackgroundImage} repeatOnDesktop={repeatedCollectionVideo} />
             <span
               className="collection-video-overlay"
               aria-hidden="true"
@@ -991,6 +982,26 @@ export default function Home({
       )}
       {cartOpen && <CartModal items={cart} store={store} close={() => setCartOpen(false)} change={setCart} />}
     </main>
+  );
+}
+
+function CollectionVideoLayer({ src, repeatOnDesktop }: { src: string; repeatOnDesktop: boolean }) {
+  const [desktop, setDesktop] = useState(false);
+  useEffect(() => {
+    if (!repeatOnDesktop) return;
+    const viewport = window.matchMedia("(min-width: 761px)");
+    const update = () => setDesktop(viewport.matches);
+    update();
+    viewport.addEventListener("change", update);
+    return () => viewport.removeEventListener("change", update);
+  }, [repeatOnDesktop]);
+  const repeated = repeatOnDesktop && desktop;
+  return (
+    <div className={repeated ? "collection-video-layer collection-video-repeat" : "collection-video-layer collection-video-single"} aria-hidden="true">
+      {(repeated ? ["primary", "two", "three"] : ["primary"]).map((copy) => (
+        <video key={copy} className={`collection-background-video video-copy-${copy}`} src={src} autoPlay muted loop playsInline preload="metadata" />
+      ))}
+    </div>
   );
 }
 
