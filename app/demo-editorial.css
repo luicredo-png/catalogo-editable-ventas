@@ -154,8 +154,18 @@ html body main.storefront[data-public-demo] .store-header.store-header:has(.temp
   inset: 6px auto auto 50% !important;
   transform: translateX(-50%) !important;
   min-height: 44px;
+  opacity: 1 !important;
+  pointer-events: auto !important;
   max-width: 100% !important;
   height: auto !important;
+}
+
+html body main.storefront.template-ropa[data-public-demo] .store-header:has(.template-links) .store-logo img {
+  display: block !important;
+  height: 52px !important;
+  max-height: 52px !important;
+  width: auto !important;
+  object-fit: contain !important;
 }
 
 html body main.storefront[data-public-demo] .store-header.store-header:has(.template-links) .template-links {
@@ -278,7 +288,7 @@ html body main.storefront .demo-brand-crunch b { font-family: var(--font-bebas),
 }
 
 /* Keep legibility independent of which photo is in the cover carousel. */
-body main.storefront[data-editorial-demo] .custom-cover > .hero-copy {
+body main.storefront[data-cover-text-backdrop="on"] :is(.custom-cover > .hero-copy, .clothing-entry > .clothing-entry-copy) {
   position: relative;
   z-index: 1;
   width: fit-content;
@@ -302,7 +312,7 @@ html body main.storefront[data-editorial-demo] .custom-cover .hero-copy > p {
   line-height: 1.5 !important;
 }
 
-body main.storefront[data-editorial-demo="restaurantes"] .custom-cover > .hero-copy {
+body main.storefront[data-editorial-demo="restaurantes"][data-cover-text-backdrop="on"] .custom-cover > .hero-copy {
   background: linear-gradient(120deg, #421d1bfa, #2b1518f0) !important;
 }
 
@@ -336,14 +346,25 @@ html body main.storefront[data-editorial-demo] .custom-cover .hero-copy > .gener
   }
 }
 
-body main.storefront[data-editorial-demo="perfumeria"] .custom-cover > .hero-copy {
+body main.storefront[data-editorial-demo="perfumeria"][data-cover-text-backdrop="on"] .custom-cover > .hero-copy {
   background: linear-gradient(125deg, #2a1b38f2, #171021eb) !important;
   border-radius: 0 36px 0 0;
 }
 
-body main.storefront[data-editorial-demo="postres"] .custom-cover > .hero-copy {
+body main.storefront[data-editorial-demo="postres"][data-cover-text-backdrop="on"] .custom-cover > .hero-copy {
   background: linear-gradient(120deg, #542b38f5, #3c2024eb) !important;
   border-radius: 14px;
+}
+
+body main.storefront[data-editorial-demo][data-cover-text-backdrop="off"] .custom-cover > .hero-copy {
+  background: transparent !important;
+  box-shadow: none !important;
+  position: relative;
+  z-index: 1;
+}
+
+html body main.storefront[data-editorial-demo][data-cover-text-backdrop="off"] .custom-cover .hero-copy > :is(h1, em, p) {
+  text-shadow: 0 2px 16px #100b10c9 !important;
 }
 
 html body main.storefront[data-editorial-demo] :is(.store-product-info, .order-content) h2 {

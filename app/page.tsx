@@ -1,7 +1,7 @@
 "use client";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { templates, type TemplateKey } from "@/lib/catalog-templates";
-import { editableEditorialFonts, isEditorialDemo, withEditorialDemoDesign } from "@/lib/demo-editorial";
+import { demoCoverTextBackdrop, editableEditorialFonts, isEditorialDemo, withEditorialDemoDesign } from "@/lib/demo-editorial";
 import { DemoBrand } from "./demo-brand";
 import {
   generatedBusinessHeroDefaults,
@@ -51,6 +51,7 @@ function whatsappOrderUrl(phone: string, message: string) {
 
 function optimizedCatalogImage(src: string) {
   const optimized: Record<string, string> = {
+    "/api/media/asset-public-02696699-fb5b-4541-88b9-9a5daa8cd5a2.png": "/ropa-demo-logo.webp",
     "/api/media/asset-public-5ad2c609-6d0e-4f69-8f6c-33675269ba00.png": "/mesa-portada.webp",
     "/api/media/asset-public-25445a16-4438-4a3d-ae41-2db5c5a59133.png": "/gmpaonyx-logo-v1.webp",
     "/api/media/asset-public-53f33276-cfee-4884-b3a1-402b280d1c4e.png": "/gmpaonyx-collection-background.webp",
@@ -644,6 +645,7 @@ export default function Home({
        className={`storefront template-${activeTemplate} audience-view-${audience} ${visualEffects.card3d ? "catalog-3d" : ""} ${visualEffects.heroReveal ? "dia-hero" : ""} ${visualEffects.productSparkles ? "sparkle-products" : ""} appearance-${activeAppearance} hero-size-${homeLayout.heroSize} ${homeLayout.hidden.map((item) => `home-hide-${item}`).join(" ")} ${isFood ? "food-store" : ""} ${isClothing ? "clothing-store" : ""} mobile-cols-${store.mobileColumns} surface-${store.surfaceStyle} whatsapp-button-${store.buttonStyle} secondary-button-${store.secondaryButtonStyle} hero-button-${store.heroButtonStyle}`}
       style={style}
       data-editorial-demo={editorialDemo ? store.slug : undefined}
+      data-cover-text-backdrop={heroColors.textBackdrop ? "on" : "off"}
       data-public-demo={!singleCatalog ? "" : undefined}
     >
       {notice && <div className="toast">{notice}</div>}
@@ -700,7 +702,7 @@ export default function Home({
             {isVideoMedia(clothingHero) && (
               <video className="hero-cover-video" src={clothingHero} autoPlay muted loop playsInline />
             )}
-            {store.logoUrl && (
+            {store.logoUrl && (singleCatalog || activeTemplate !== "ropa") && (
               <img
                 className="hero-center-logo"
                 src={optimizedCatalogImage(store.logoUrl)}
@@ -919,6 +921,7 @@ export default function Home({
               isFood={isFood}
               template={activeTemplate}
               priority={index === 0}
+              revealOnScroll
               open={() => setSelected(p)}
               cartEnabled={cartEnabled}
               addToCart={() => addToCart(p)}
@@ -1406,6 +1409,7 @@ type HeroColorSettings = {
   description: string;
   logoStripBackground: string;
   logoGlow: boolean;
+  textBackdrop: boolean;
 };
 function heroColorSettings(value: string, store: Store): HeroColorSettings {
   const item = parseCategorySettings(value).find((entry) => entry.key === "__HERO_COLORS__");
@@ -1418,17 +1422,18 @@ function heroColorSettings(value: string, store: Store): HeroColorSettings {
       description: String(saved.description || store.textColor),
       logoStripBackground: String(saved.logoStripBackground || store.backgroundColor),
       logoGlow: saved.logoGlow === true,
+      textBackdrop: typeof saved.textBackdrop === "boolean" ? saved.textBackdrop : demoCoverTextBackdrop(store.slug),
     };
   } catch {
-    return { eyebrow: store.accent, title: store.textColor, highlight: store.accent, description: store.textColor, logoStripBackground: store.backgroundColor, logoGlow: false };
+    return { eyebrow: store.accent, title: store.textColor, highlight: store.accent, description: store.textColor, logoStripBackground: store.backgroundColor, logoGlow: false, textBackdrop: demoCoverTextBackdrop(store.slug) };
   }
 }
 function setHeroColorSettings(value: string, settings: HeroColorSettings) {
   let items: CatalogType[] = [];
   try { const parsed = JSON.parse(value || "[]"); if (Array.isArray(parsed)) items = parsed; } catch {}
   return JSON.stringify([
-    ...items.filter((item) => item?.key !== "__HERO_COLORS__"),
     { key: "__HERO_COLORS__", label: "", image: JSON.stringify(settings), color: "" },
+    ...items.filter((item) => item?.key !== "__HERO_COLORS__"),
   ]);
 }
 function promoSettings(value: string): PromoSettings {
@@ -1661,6 +1666,7 @@ function StoreProductCard({
   isFood,
   template,
   priority = false,
+  revealOnScroll = false,
   open,
   cartEnabled,
   addToCart,
@@ -1671,6 +1677,7 @@ function StoreProductCard({
   isFood: boolean;
   template: TemplateKey;
   priority?: boolean;
+  revealOnScroll?: boolean;
   open: () => void;
   cartEnabled: boolean;
   addToCart: () => void;
@@ -1740,6 +1747,26 @@ function StoreProductCard({
     observer.observe(card);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card || !revealOnScroll || !("IntersectionObserver" in window) ||
+        typeof card.animate !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Cards stay readable without JavaScript and do not replay during scrolling.
+    let animation: Animation | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      animation = card.animate(
+        [{ opacity: 0.36, translate: "0 14px" }, { opacity: 1, translate: "0 0" }],
+        { duration: 360, easing: "cubic-bezier(.2,.75,.25,1)" },
+      );
+    }, { threshold: 0, rootMargin: "0px 0px 32px" });
+    observer.observe(card);
+    return () => {
+      observer.disconnect();
+      animation?.cancel();
+    };
+  }, [revealOnScroll]);
   const tiltCard = (event: React.PointerEvent<HTMLElement>) => {
     if (event.pointerType === "touch") return;
     const card = event.currentTarget;
@@ -3204,6 +3231,10 @@ function Admin({
                   placeholder="https://..."
                 />
               </label>
+              <CoverTextBackdropToggle
+                checked={heroColors.textBackdrop}
+                change={(textBackdrop) => update("categorySettings", setHeroColorSettings(store.categorySettings, { ...heroColors, textBackdrop }))}
+              />
               <div className="cover-text-control">
                 <label>
                   Texto pequeño superior
@@ -4378,6 +4409,7 @@ function AdminV2({
                 <h2>Edita lo que aparece en la portada</h2>
                 <p>Cada cambio se refleja directamente en la vista previa.</p>
               </div>
+              <CoverTextBackdropToggle checked={heroColors.textBackdrop} change={(textBackdrop) => updateHeroColors({ textBackdrop })} />
               <div className="cover-text-control">
                 <label>
                   Texto pequeño superior
@@ -5555,6 +5587,17 @@ const editableFonts = [
   ["Arial", "Arial limpia"],
   ["Georgia", "Georgia clásica"],
 ] as const;
+function CoverTextBackdropToggle({ checked, change }: { checked: boolean; change: (checked: boolean) => void }) {
+  return (
+    <div className="home-section-toggles">
+      <label>
+        <span>Fondo detrás del texto de portada</span>
+        <input type="checkbox" checked={checked} onChange={(event) => change(event.target.checked)} />
+      </label>
+    </div>
+  );
+}
+
 function FontSelect({
   label,
   value,

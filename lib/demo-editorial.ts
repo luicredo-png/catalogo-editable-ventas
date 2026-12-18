@@ -21,6 +21,10 @@ export function isEditorialDemo(slug: string): slug is keyof typeof editorialDem
   return Object.prototype.hasOwnProperty.call(editorialDemos, slug);
 }
 
+export function demoCoverTextBackdrop(slug: string) {
+  return slug === "restaurantes" || slug === "perfumeria" || slug === "postres";
+}
+
 export function withEditorialDemoDesign(store: Record<string, unknown>) {
   const slug = String(store.slug || "");
   if (!isEditorialDemo(slug) || store.template_key !== slug) return store;
