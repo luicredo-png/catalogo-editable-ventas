@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Abril_Fatface, Bebas_Neue, Cinzel, Cormorant_Garamond, Geist, Geist_Mono, Inter, Lobster, Oswald, Outfit, Pacifico, Playfair_Display, Space_Grotesk } from 'next/font/google';
+import { Abril_Fatface, Bebas_Neue, Cinzel, Cormorant_Garamond, DM_Sans, Geist, Geist_Mono, Inter, Lobster, Newsreader, Oswald, Outfit, Pacifico, Playfair_Display, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import './notice.css';
 import './clothing.css';
@@ -13,6 +13,7 @@ import './catalog-effects.css';
 // Debe cargarse al final para que las reglas responsive generales no vuelvan
 // a superponer el carrusel sobre la imagen.
 import './audience-tabs.css';
+import './demo-editorial.css';
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
@@ -27,6 +28,8 @@ const abril = Abril_Fatface({variable:'--font-abril',subsets:['latin'],weight:'4
 const cinzel = Cinzel({variable:'--font-cinzel',subsets:['latin']});
 const lobster = Lobster({variable:'--font-lobster',subsets:['latin'],weight:'400'});
 const pacifico = Pacifico({variable:'--font-pacifico',subsets:['latin'],weight:'400'});
+const newsreader = Newsreader({variable:'--font-newsreader',subsets:['latin'],preload:false});
+const dmSans = DM_Sans({variable:'--font-dm-sans',subsets:['latin'],preload:false});
 
 export const metadata: Metadata = {
   title: 'Mi Catálogo | Tu tienda digital',
@@ -36,7 +39,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es">
-      <body className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${spaceGrotesk.variable} ${inter.variable} ${playfair.variable} ${cormorant.variable} ${bebas.variable} ${oswald.variable} ${abril.variable} ${cinzel.variable} ${lobster.variable} ${pacifico.variable} antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${spaceGrotesk.variable} ${inter.variable} ${playfair.variable} ${cormorant.variable} ${bebas.variable} ${oswald.variable} ${abril.variable} ${cinzel.variable} ${lobster.variable} ${pacifico.variable} ${newsreader.variable} ${dmSans.variable} antialiased`}>
         {children}
       </body>
     </html>

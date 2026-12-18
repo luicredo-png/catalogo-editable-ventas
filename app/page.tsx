@@ -1,6 +1,7 @@
 "use client";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { templates, type TemplateKey } from "@/lib/catalog-templates";
+import { editableEditorialFonts, isEditorialDemo, withEditorialDemoDesign } from "@/lib/demo-editorial";
 import {
   generatedBusinessHeroDefaults,
   isGeneratedBusinessKey,
@@ -188,6 +189,7 @@ export default function Home({
   startAdmin?: boolean;
   instantDemo?: boolean;
 }) {
+  const paintBundledDemo = instantDemo && !isEditorialDemo(template);
   const selectedTemplate = templates[template];
   const [products, setProducts] = useState<Product[]>(
       selectedTemplate.products,
@@ -205,7 +207,7 @@ export default function Home({
     [query, setQuery] = useState(""),
     [filter, setFilter] = useState("TODOS"),
     [audience, setAudience] = useState<"all" | "men" | "women">("all"),
-    [catalogLoading, setCatalogLoading] = useState(!startAdmin && !instantDemo),
+    [catalogLoading, setCatalogLoading] = useState(!startAdmin && !paintBundledDemo),
     [catalogFailed, setCatalogFailed] = useState(false),
     [catalogAttempt, setCatalogAttempt] = useState(0),
     [singleCatalog, setSingleCatalog] = useState(false),
@@ -273,6 +275,7 @@ export default function Home({
       new URLSearchParams(location.search).get("tienda") ||
       template;
     const cacheKey = `catalog-cache:${slug}`;
+    const waitsForSavedCatalog = Boolean(tenantSlug) || slug !== template || slug === "ropa" || isEditorialDemo(slug);
     let showedCachedCatalog = false;
     try {
       const cached = JSON.parse(localStorage.getItem(cacheKey) || "null") as {
@@ -285,7 +288,7 @@ export default function Home({
         Array.isArray(cached.products) &&
         Date.now() - Number(cached.savedAt || 0) < 24 * 60 * 60 * 1000
       ) {
-        const next = normalizeStore(cached.store);
+        const next = normalizeStore(withEditorialDemoDesign(cached.store));
         prioritizeImage(optimizedCatalogImage(next.logoUrl));
         prioritizeImage(next.heroImage.split("|||")[0] || "");
         prioritizeImage(next.collectionBackgroundImage);
@@ -297,7 +300,7 @@ export default function Home({
       }
     } catch {}
     // Demo data is bundled, so it can be painted while the saved version refreshes.
-    if (!showedCachedCatalog && !tenantSlug && slug === template) {
+    if (!showedCachedCatalog && !waitsForSavedCatalog) {
       setCatalogLoading(false);
     }
     const refreshCatalog = async () => {
@@ -325,7 +328,7 @@ export default function Home({
           return load(true);
         });
         if (!mounted || previewOverrideRef.current) return;
-        const next = normalizeStore(d.store);
+        const next = normalizeStore(withEditorialDemoDesign(d.store));
         prioritizeImage(optimizedCatalogImage(next.logoUrl));
         prioritizeImage(next.heroImage.split("|||")[0] || "");
         prioritizeImage(next.collectionBackgroundImage);
@@ -339,7 +342,7 @@ export default function Home({
           );
         } catch {}
       } catch {
-        if (mounted && !previewOverrideRef.current && !showedCachedCatalog && (tenantSlug || slug !== template))
+        if (mounted && !previewOverrideRef.current && !showedCachedCatalog && waitsForSavedCatalog)
           setCatalogFailed(true);
       } finally {
         if (mounted) setCatalogLoading(false);
@@ -347,7 +350,7 @@ export default function Home({
     };
     // The demo already ships with its complete catalog. Let its visible images
     // start downloading first, then refresh saved customizations quietly.
-    const refreshDelay = !tenantSlug && slug === template ? 1200 : 0;
+    const refreshDelay = waitsForSavedCatalog ? 0 : 1200;
     const refreshTimer = window.setTimeout(refreshCatalog, refreshDelay);
     return () => {
       mounted = false;
@@ -381,7 +384,7 @@ export default function Home({
         if (!mounted) return;
         setProducts(d.products);
         setAdminKey("");
-        const next = normalizeStore(d.store);
+        const next = normalizeStore(withEditorialDemoDesign(d.store));
         setStore(next);
         setActiveTemplate(next.templateKey);
       })
@@ -552,7 +555,7 @@ export default function Home({
   // Keep the Worker response deliberately small. The complete catalog is built
   // in the visitor's browser after hydration, avoiding CPU-limit failures when
   // a tenant has many products or images.
-  if (!hydrated && !instantDemo)
+  if (!hydrated && !paintBundledDemo)
     return (
       <main className="app-boot-screen" aria-label="Abriendo catálogo">
         <div className="admin-gate-spinner" />
@@ -623,6 +626,7 @@ export default function Home({
   const visualEffects = visualEffectsSettings(store.categorySettings, template);
   const cartEnabled = cartSettings(store.categorySettings).enabled;
   const productDisplay = productDisplaySettings(store.categorySettings);
+  const editorialDemo = store.slug === activeTemplate && isEditorialDemo(store.slug);
   const addToCart = (product: Product) => {
     setCart((current) => {
       const found = current.find((item) => item.product.id === product.id);
@@ -636,6 +640,7 @@ export default function Home({
     <main
        className={`storefront template-${activeTemplate} audience-view-${audience} ${visualEffects.card3d ? "catalog-3d" : ""} ${visualEffects.heroReveal ? "dia-hero" : ""} ${visualEffects.productSparkles ? "sparkle-products" : ""} appearance-${activeAppearance} hero-size-${homeLayout.heroSize} ${homeLayout.hidden.map((item) => `home-hide-${item}`).join(" ")} ${isFood ? "food-store" : ""} ${isClothing ? "clothing-store" : ""} mobile-cols-${store.mobileColumns} surface-${store.surfaceStyle} whatsapp-button-${store.buttonStyle} secondary-button-${store.secondaryButtonStyle} hero-button-${store.heroButtonStyle}`}
       style={style}
+      data-editorial-demo={editorialDemo ? store.slug : undefined}
     >
       {notice && <div className="toast">{notice}</div>}
       <header className="store-header">
@@ -5529,6 +5534,7 @@ function ColorField({
   );
 }
 const editableFonts = [
+  ...editableEditorialFonts,
   ["var(--font-outfit)", "Outfit moderna"],
   ["var(--font-space)", "Space Grotesk"],
   ["var(--font-playfair)", "Playfair editorial"],

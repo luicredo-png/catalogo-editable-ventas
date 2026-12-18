@@ -1,0 +1,121 @@
+body main.storefront[data-editorial-demo] {
+  background: var(--store-bg) !important;
+}
+
+body main.storefront[data-editorial-demo]:not(.home-hide-hero) .store-header {
+  position: relative !important;
+  background: var(--store-bg) !important;
+  color: var(--store-text) !important;
+}
+
+body main.storefront[data-editorial-demo] .store-logo b {
+  color: var(--store-text) !important;
+  font-family: var(--store-name-font), Georgia, serif !important;
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: .04em;
+}
+
+body main.storefront[data-editorial-demo] :is(.template-links a, .demo-mobile-switcher select, .store-header > button) {
+  background: var(--surface) !important;
+  color: var(--store-text) !important;
+  border-color: color-mix(in srgb, var(--store-text), transparent 80%) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+body main.storefront[data-editorial-demo] .template-links a[aria-current="page"] {
+  background: var(--accent) !important;
+  color: white !important;
+}
+
+body main.storefront[data-editorial-demo] :is(.store-hero, .clothing-entry) {
+  min-height: clamp(300px, 44vw, 540px) !important;
+}
+
+body main.storefront[data-editorial-demo] .custom-cover::after {
+  display: none;
+}
+
+body main.storefront[data-editorial-demo] :is(.hero-copy, .clothing-entry-copy) h1 {
+  font-family: var(--hero-font), Georgia, serif !important;
+  font-size: clamp(36px, 6vw, 83px) !important;
+  font-weight: 500 !important;
+  font-style: normal !important;
+  line-height: 1.04 !important;
+  letter-spacing: -.035em !important;
+  text-transform: none !important;
+  text-shadow: none !important;
+}
+
+body main.storefront[data-editorial-demo] :is(.hero-trust, .clothing-entry-tag, .shipping-banner, .promo-ticker) {
+  display: none !important;
+}
+
+body main.storefront[data-editorial-demo] :is(.hero-cta, .clothing-entry-copy > a) {
+  background: var(--hero-button) !important;
+  color: var(--hero-button-text) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  text-transform: none !important;
+}
+
+body main.storefront[data-editorial-demo] :is(.visual-category-tabs, .clothing-category-panel, .collection-stage) {
+  background: var(--collection-bg) !important;
+}
+
+body main.storefront[data-editorial-demo] :is(.store-product, .store-product-info) {
+  background: var(--surface) !important;
+  color: var(--store-text) !important;
+  box-shadow: none !important;
+}
+
+body main.storefront[data-editorial-demo] .store-product {
+  border: 1px solid color-mix(in srgb, var(--store-text), transparent 87%) !important;
+  border-radius: 5px !important;
+}
+
+body main.storefront[data-editorial-demo] .store-product-info h2 {
+  font-family: var(--product-font), Arial, sans-serif !important;
+  color: var(--store-text) !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+
+body main.storefront[data-editorial-demo] .store-product-info :is(p, p b, .store-price strong) {
+  color: var(--store-text) !important;
+}
+
+body main.storefront[data-editorial-demo] :is(.store-product-info > a, .gallery-trigger, .colors > button, .photo-gallery-strip > button, .configure-order, .whatsapp-glow) {
+  background: var(--secondary) !important;
+  color: var(--secondary-text) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 4px !important;
+}
+
+body main.storefront[data-editorial-demo] .model-count,
+body main.storefront[data-editorial-demo] .model-count b {
+  color: var(--store-text) !important;
+}
+
+body main.storefront[data-editorial-demo] .store-search {
+  background: color-mix(in srgb, var(--surface), transparent 6%) !important;
+  color: var(--store-text) !important;
+  border: 1px solid var(--surface) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+body main.storefront[data-editorial-demo] .store-search input,
+body main.storefront[data-editorial-demo] .store-search input::placeholder {
+  color: var(--store-text) !important;
+}
+
+body main.storefront[data-editorial-demo] :is(.clothing-categories, .visual-category-tabs) button b {
+  color: var(--store-text) !important;
+}
+
+body main.storefront[data-editorial-demo] :is(.clothing-categories, .visual-category-tabs) button > span {
+  box-shadow: none !important;
+}
