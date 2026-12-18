@@ -4,12 +4,12 @@ body main.storefront[data-editorial-demo] {
 
 body main.storefront[data-editorial-demo]:not(.home-hide-hero) .store-header {
   position: relative !important;
-  background: var(--store-bg) !important;
-  color: var(--store-text) !important;
+  background: var(--logo-strip-bg) !important;
+  color: #fffdf8 !important;
 }
 
 body main.storefront[data-editorial-demo] .store-logo b {
-  color: var(--store-text) !important;
+  color: #fffdf8 !important;
   font-family: var(--store-name-font), Georgia, serif !important;
   font-weight: 500;
   font-style: normal;
@@ -48,8 +48,18 @@ body main.storefront[data-editorial-demo] :is(.hero-copy, .clothing-entry-copy) 
   text-shadow: none !important;
 }
 
-body main.storefront[data-editorial-demo] :is(.hero-trust, .clothing-entry-tag, .shipping-banner, .promo-ticker) {
+body main.storefront[data-editorial-demo] :is(.hero-trust, .clothing-entry-tag, .shipping-banner) {
   display: none !important;
+}
+
+body main.storefront[data-editorial-demo] .promo-ticker {
+  background: var(--accent) !important;
+  color: #fffdf8 !important;
+}
+
+body main.storefront[data-editorial-demo] .promo-ticker span {
+  font-family: var(--button-font), Arial, sans-serif !important;
+  color: #fffdf8 !important;
 }
 
 body main.storefront[data-editorial-demo] :is(.hero-cta, .clothing-entry-copy > a) {
@@ -64,7 +74,7 @@ body main.storefront[data-editorial-demo] :is(.visual-category-tabs, .clothing-c
   background: var(--collection-bg) !important;
 }
 
-body main.storefront[data-editorial-demo] :is(.store-product, .store-product-info) {
+body main.storefront[data-editorial-demo] :is(.store-product, .store-product-info, .order-modal, .order-content) {
   background: var(--surface) !important;
   color: var(--store-text) !important;
   box-shadow: none !important;
@@ -75,14 +85,20 @@ body main.storefront[data-editorial-demo] .store-product {
   border-radius: 5px !important;
 }
 
-body main.storefront[data-editorial-demo] .store-product-info h2 {
+body main.storefront[data-editorial-demo] :is(.store-product-info, .order-content) h2 {
   font-family: var(--product-font), Arial, sans-serif !important;
   color: var(--store-text) !important;
   font-weight: 600 !important;
   text-transform: none !important;
 }
 
-body main.storefront[data-editorial-demo] .store-product-info :is(p, p b, .store-price strong) {
+body main.storefront[data-editorial-demo] :is(.store-product-info p, .store-product-info small, .order-content p, .option-group) {
+  font-family: var(--catalog-body-font), Arial, sans-serif !important;
+  color: var(--store-text) !important;
+}
+
+body main.storefront[data-editorial-demo] :is(.store-price strong, .order-total) {
+  font-family: var(--price-font), Arial, sans-serif !important;
   color: var(--store-text) !important;
 }
 

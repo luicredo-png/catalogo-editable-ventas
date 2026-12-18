@@ -532,6 +532,7 @@ export default function Home({
     "--hero-cta-font": store.heroCtaFont,
     "--product-font": store.productFont,
     "--price-font": store.priceFont,
+    "--catalog-body-font": store.fontFamily,
     "--button-font": store.buttonFont,
     "--button": store.buttonColor,
     "--button-text": contrastText(store.buttonColor),
@@ -5535,6 +5536,7 @@ function ColorField({
 }
 const editableFonts = [
   ...editableEditorialFonts,
+  ["var(--font-inter)", "Inter"],
   ["var(--font-outfit)", "Outfit moderna"],
   ["var(--font-space)", "Space Grotesk"],
   ["var(--font-playfair)", "Playfair editorial"],

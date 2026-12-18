@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Abril_Fatface, Bebas_Neue, Cinzel, Cormorant_Garamond, DM_Sans, Geist, Geist_Mono, Inter, Lobster, Newsreader, Oswald, Outfit, Pacifico, Playfair_Display, Space_Grotesk } from 'next/font/google';
+import { Abril_Fatface, Bebas_Neue, Bodoni_Moda, Cinzel, Cormorant_Garamond, DM_Sans, Geist, Geist_Mono, Inter, Libre_Baskerville, Lobster, Newsreader, Oswald, Outfit, Pacifico, Playfair_Display, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import './notice.css';
 import './clothing.css';
@@ -30,6 +30,8 @@ const lobster = Lobster({variable:'--font-lobster',subsets:['latin'],weight:'400
 const pacifico = Pacifico({variable:'--font-pacifico',subsets:['latin'],weight:'400'});
 const newsreader = Newsreader({variable:'--font-newsreader',subsets:['latin'],preload:false});
 const dmSans = DM_Sans({variable:'--font-dm-sans',subsets:['latin'],preload:false});
+const libreBaskerville = Libre_Baskerville({variable:'--font-libre-baskerville',subsets:['latin'],weight:['400','700'],preload:false});
+const bodoniModa = Bodoni_Moda({variable:'--font-bodoni-moda',subsets:['latin'],preload:false});
 
 export const metadata: Metadata = {
   title: 'Mi Catálogo | Tu tienda digital',
@@ -39,7 +41,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es">
-      <body className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${spaceGrotesk.variable} ${inter.variable} ${playfair.variable} ${cormorant.variable} ${bebas.variable} ${oswald.variable} ${abril.variable} ${cinzel.variable} ${lobster.variable} ${pacifico.variable} ${newsreader.variable} ${dmSans.variable} antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${spaceGrotesk.variable} ${inter.variable} ${playfair.variable} ${cormorant.variable} ${bebas.variable} ${oswald.variable} ${abril.variable} ${cinzel.variable} ${lobster.variable} ${pacifico.variable} ${newsreader.variable} ${dmSans.variable} ${libreBaskerville.variable} ${bodoniModa.variable} antialiased`}>
         {children}
       </body>
     </html>
