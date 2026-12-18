@@ -136,7 +136,7 @@ body main.storefront[data-editorial-demo] :is(.clothing-categories, .visual-cate
   box-shadow: none !important;
 }
 /* A full-width logo row keeps the brand centered independently of the menu. */
-html body main.storefront[data-public-demo] .store-header:has(.template-links) {
+html body main.storefront[data-public-demo] .store-header.store-header:has(.template-links) {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) auto !important;
   grid-template-rows: 52px auto !important;
@@ -148,8 +148,8 @@ html body main.storefront[data-public-demo] .store-header:has(.template-links) {
   padding: 6px clamp(12px, 4vw, 64px) 10px !important;
 }
 
-html body main.storefront[data-public-demo] .store-header:has(.template-links) .store-logo {
-  grid-area: 1 / 1 / 2 / -1;
+html body main.storefront[data-public-demo] .store-header.store-header:has(.template-links) .store-logo {
+  grid-area: 1 / 1 / 2 / -1 !important;
   position: absolute !important;
   inset: 6px auto auto 50% !important;
   transform: translateX(-50%) !important;
@@ -158,17 +158,18 @@ html body main.storefront[data-public-demo] .store-header:has(.template-links) .
   height: auto !important;
 }
 
-html body main.storefront[data-public-demo] .store-header .template-links {
-  grid-area: 2 / 1;
+html body main.storefront[data-public-demo] .store-header.store-header:has(.template-links) .template-links {
+  grid-area: 2 / 1 !important;
   position: static !important;
   transform: none !important;
   justify-self: center;
   min-width: 0;
-  max-width: 100%;
+  max-width: 100% !important;
+  overflow-x: auto;
 }
 
-html body main.storefront[data-public-demo] .store-header > button {
-  grid-area: 2 / 2;
+html body main.storefront[data-public-demo] .store-header.store-header:has(.template-links) > button {
+  grid-area: 2 / 2 !important;
   position: static !important;
   transform: none !important;
 }
@@ -246,7 +247,7 @@ html body main.storefront .demo-brand-crunch b { font-family: var(--font-bebas),
 
 @media (max-width: 760px) {
   html body main.storefront[data-public-demo] .store-header .demo-mobile-switcher {
-    grid-area: 2 / 1;
+    grid-area: 2 / 1 !important;
     position: static !important;
     transform: none !important;
     min-width: 0;
