@@ -219,30 +219,6 @@ body main.storefront[data-editorial-demo="restaurantes"] :is(.configure-order, .
   color: #fff8ee !important;
 }
 
-body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy {
-  max-width: min(92vw, 680px);
-}
-
-body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy h1 {
-  font-size: clamp(58px, 9vw, 142px) !important;
-  line-height: .9 !important;
-  letter-spacing: .015em !important;
-  max-inline-size: 9ch;
-}
-
-body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy > em {
-  font-family: var(--hero-highlight-font), sans-serif !important;
-  font-size: clamp(25px, 4vw, 52px) !important;
-  line-height: 1 !important;
-  font-style: normal !important;
-  letter-spacing: .08em;
-}
-
-body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy > span {
-  font-family: var(--hero-eyebrow-font), sans-serif !important;
-  letter-spacing: .18em !important;
-}
-
 body main.storefront[data-editorial-demo="detalles-romanticos"] .hero-copy h1 {
   font-size: clamp(44px, 7vw, 102px) !important;
   font-style: italic !important;
@@ -298,5 +274,149 @@ html body main.storefront .demo-brand-crunch b { font-family: var(--font-bebas),
     position: static !important;
     transform: none !important;
     min-width: 0;
+  }
+}
+
+/* Keep legibility independent of which photo is in the cover carousel. */
+body main.storefront[data-editorial-demo] .custom-cover > .hero-copy {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  max-width: min(100%, 690px);
+  padding: clamp(18px, 3.5vw, 44px) !important;
+  border-inline-start: 4px solid var(--hero-button);
+  border-radius: 0 22px 22px 0;
+  background: linear-gradient(115deg, #120f12ed, #17131bd9) !important;
+  box-shadow: 0 18px 42px #0005 !important;
+}
+
+html body main.storefront[data-editorial-demo] .custom-cover > .hero-copy > h1 {
+  color: #fffaf5 !important;
+  margin-block: .13em .22em !important;
+}
+
+html body main.storefront[data-editorial-demo] .custom-cover .hero-copy > p {
+  max-width: 38ch;
+  color: #fff5e9 !important;
+  font-size: clamp(15px, 1.45vw, 19px) !important;
+  line-height: 1.5 !important;
+}
+
+body main.storefront[data-editorial-demo="restaurantes"] .custom-cover > .hero-copy {
+  background: linear-gradient(120deg, #421d1bfa, #2b1518f0) !important;
+}
+
+body main.storefront[data-editorial-demo="restaurantes"] .custom-cover::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 10% 5% 10% 50%;
+  z-index: 0;
+  border-radius: 180px 18px 18px 18px;
+  background: linear-gradient(0deg, #211315ac, transparent 55%), url("/mesa-plato.webp") center / cover;
+  box-shadow: 0 14px 36px #0005;
+  pointer-events: none;
+}
+
+body main.storefront[data-editorial-demo="restaurantes"] .custom-cover > .store-search {
+  z-index: 1;
+  position: relative;
+  align-self: end;
+}
+
+html body main.storefront[data-editorial-demo] .custom-cover .hero-copy > .generic-hero-highlight {
+  color: #ffdcb9 !important;
+  opacity: 1 !important;
+}
+
+@media (max-width: 760px) {
+  body main.storefront[data-editorial-demo="restaurantes"] .custom-cover::after {
+    inset: 0 0 0 26%;
+    border-radius: 0;
+  }
+}
+
+body main.storefront[data-editorial-demo="perfumeria"] .custom-cover > .hero-copy {
+  background: linear-gradient(125deg, #2a1b38f2, #171021eb) !important;
+  border-radius: 0 36px 0 0;
+}
+
+body main.storefront[data-editorial-demo="postres"] .custom-cover > .hero-copy {
+  background: linear-gradient(120deg, #542b38f5, #3c2024eb) !important;
+  border-radius: 14px;
+}
+
+html body main.storefront[data-editorial-demo] :is(.store-product-info, .order-content) h2 {
+  font-size: clamp(17px, 1.9vw, 27px) !important;
+  line-height: 1.18 !important;
+  overflow-wrap: anywhere;
+}
+
+html body main.storefront[data-editorial-demo] :is(.store-product-info, .order-content) :is(p, p b, small),
+html body main.storefront[data-editorial-demo] :is(.store-price, .order-total) :is(strong, del, span),
+html body main.storefront[data-editorial-demo] .option-group > b {
+  color: var(--store-text) !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+html body main.storefront[data-editorial-demo] :is(.store-product-info, .order-content) p {
+  font-size: clamp(13px, 1.2vw, 16px) !important;
+  line-height: 1.5 !important;
+}
+
+html body main.storefront[data-editorial-demo] .option-group button {
+  background: var(--store-bg) !important;
+  color: var(--store-text) !important;
+  border: 1px solid color-mix(in srgb, var(--store-text), transparent 65%) !important;
+}
+
+html body main.storefront[data-editorial-demo] .option-group button.active {
+  background: var(--secondary) !important;
+  color: var(--secondary-text) !important;
+}
+
+html body main.storefront[data-editorial-demo] .store-product {
+  border-radius: 16px !important;
+  box-shadow: 0 8px 22px #271b161a !important;
+}
+
+html body main.storefront[data-editorial-demo] :is(.hero-cta, .configure-order, .colors > button, .whatsapp-glow) {
+  min-height: 44px;
+  border-radius: 10px !important;
+  font-family: var(--button-font), Arial, sans-serif !important;
+  box-shadow: inset 0 1px 0 #ffffff55, 0 6px 0 #21111235, 0 10px 20px #17101a30 !important;
+  transition: transform 170ms ease, filter 170ms ease, box-shadow 170ms ease;
+}
+
+html body main.storefront[data-editorial-demo] :is(.configure-order, .colors > button) {
+  background: linear-gradient(115deg, var(--secondary), color-mix(in srgb, var(--secondary), var(--accent) 32%)) !important;
+  color: var(--secondary-text) !important;
+}
+
+html body main.storefront[data-editorial-demo] .whatsapp-glow {
+  background: linear-gradient(110deg, #147344, #1b8052) !important;
+  color: white !important;
+}
+
+html body main.storefront[data-editorial-demo] :is(.hero-cta, .configure-order, .colors > button, .whatsapp-glow):focus-visible {
+  outline: 3px solid #3398ff;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  html body main.storefront[data-editorial-demo] :is(.hero-cta, .configure-order, .colors > button, .whatsapp-glow):hover {
+    transform: translateY(-3px);
+    filter: brightness(1.13);
+  }
+}
+
+html body main.storefront[data-editorial-demo] :is(.hero-cta, .configure-order, .colors > button, .whatsapp-glow):active {
+  transform: translateY(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body main.storefront[data-editorial-demo] :is(.hero-cta, .configure-order, .colors > button, .whatsapp-glow) {
+    transition: none;
   }
 }

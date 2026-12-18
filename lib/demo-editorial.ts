@@ -1,6 +1,5 @@
 // Only shared demos use these presets. Customer catalogs use their own settings.
 export const editorialDemos = {
-  ropa: { paper: "#e8e9e5", surface: "#fafaf7", ink: "#202521", accent: "#253e30", display: "bebas", product: "space", body: "geist-sans" },
   restaurantes: { paper: "#f1ded0", surface: "#fff8ee", ink: "#3a231e", accent: "#742e29", display: "libre-baskerville", product: "libre-baskerville", body: "inter" },
   "detalles-romanticos": { paper: "#f8e6e8", surface: "#fff6f5", ink: "#411c2a", accent: "#9c203b", display: "cormorant", product: "cormorant", body: "dm-sans" },
   mujer: { paper: "#e8e9ef", surface: "#ffffff", ink: "#1c2030", accent: "#262d4c", display: "inter", product: "inter", body: "geist-sans" },

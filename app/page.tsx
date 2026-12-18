@@ -51,6 +51,7 @@ function whatsappOrderUrl(phone: string, message: string) {
 
 function optimizedCatalogImage(src: string) {
   const optimized: Record<string, string> = {
+    "/api/media/asset-public-5ad2c609-6d0e-4f69-8f6c-33675269ba00.png": "/mesa-portada.webp",
     "/api/media/asset-public-25445a16-4438-4a3d-ae41-2db5c5a59133.png": "/gmpaonyx-logo-v1.webp",
     "/api/media/asset-public-53f33276-cfee-4884-b3a1-402b280d1c4e.png": "/gmpaonyx-collection-background.webp",
     "/api/media/asset-public-92bac58b-6626-4efe-a3b6-ccf5ff4b49e5.png": "/gmpaonyx-hero.webp",
@@ -276,7 +277,7 @@ export default function Home({
       new URLSearchParams(location.search).get("tienda") ||
       template;
     const cacheKey = `catalog-cache:${slug}`;
-    const waitsForSavedCatalog = Boolean(tenantSlug) || slug !== template || isEditorialDemo(slug);
+    const waitsForSavedCatalog = Boolean(tenantSlug) || slug !== template || slug === "ropa" || isEditorialDemo(slug);
     let showedCachedCatalog = false;
     try {
       const cached = JSON.parse(localStorage.getItem(cacheKey) || "null") as {
@@ -699,7 +700,7 @@ export default function Home({
             {isVideoMedia(clothingHero) && (
               <video className="hero-cover-video" src={clothingHero} autoPlay muted loop playsInline />
             )}
-            {store.logoUrl && !editorialDemo && (
+            {store.logoUrl && (
               <img
                 className="hero-center-logo"
                 src={optimizedCatalogImage(store.logoUrl)}
