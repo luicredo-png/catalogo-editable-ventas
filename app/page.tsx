@@ -944,8 +944,16 @@ export default function Home({
           <div className="catalog-footer-rule" />
           <div className="catalog-footer-center">
             <a className="catalog-footer-brand" href="#top">
-              {store.logoUrl ? <img src={optimizedCatalogImage(store.logoUrl)} alt={`Logo de ${store.name}`} /> : <i aria-hidden="true" />}
-              <b>{store.name}</b>
+              {store.logoUrl ? (
+                <img src={optimizedCatalogImage(store.logoUrl)} alt={store.name} loading="lazy" />
+              ) : !singleCatalog ? (
+                <DemoBrand slug={activeTemplate} name={store.name} />
+              ) : (
+                <>
+                  {!isClothing && <i aria-hidden="true" />}
+                  <b>{store.name}</b>
+                </>
+              )}
             </a>
             <p>Tu catálogo abierto las 24 horas</p>
             <nav aria-label="Enlaces del pie de página">
