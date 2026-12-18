@@ -259,6 +259,93 @@ body main.storefront[data-editorial-demo] .hero-copy > .generic-hero-highlight {
 }
 
 .demo-brand svg { width: 26px; height: 26px; flex: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html body main.storefront .store-product[data-scroll-reveal="pending"]:not(:focus-within) {
+    opacity: 0;
+    translate: 0 24px;
+  }
+
+  html body main.storefront .store-product[data-scroll-reveal="shown"] {
+    animation: catalog-product-entrance 560ms cubic-bezier(.19,.65,.28,1) var(--product-reveal-delay, 0ms) backwards;
+  }
+
+  @keyframes catalog-product-entrance {
+    from { opacity: 0; translate: 0 24px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+
+html body main.storefront :is(button, a).whatsapp-glow {
+  transition: translate 180ms ease, filter 180ms ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html body main.storefront :is(button, a).whatsapp-glow:hover {
+    translate: 0 -3px;
+    filter: brightness(1.12) drop-shadow(0 5px 10px #15864b70);
+  }
+  html body main.storefront .whatsapp-glow:hover img {
+    animation: catalog-whatsapp-nudge 360ms ease-out;
+  }
+  @keyframes catalog-whatsapp-nudge {
+    0%, 100% { rotate: 0deg; }
+    35% { rotate: -12deg; }
+    65% { rotate: 7deg; }
+  }
+}
+
+html body main.storefront :is(button, a).whatsapp-glow:active {
+  translate: 0 2px;
+}
+
+body main.storefront[data-editorial-demo="ropa"] .clothing-entry {
+  background-position: center 42% !important;
+}
+
+body main.storefront[data-editorial-demo="ropa"] .clothing-entry::after,
+body main.storefront[data-editorial-demo="zapatos-mujer"] .custom-cover::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0 0 0 52%;
+  z-index: 0;
+  background: linear-gradient(90deg, #23141f30, transparent 32%), url("/demo-boutique/blazer-marfil.webp") center 32% / cover;
+  pointer-events: none;
+}
+
+body main.storefront[data-editorial-demo="zapatos-mujer"] .custom-cover::after {
+  background-image: linear-gradient(90deg, #39262f45, transparent 30%), url("/demo-boutique/retro-vino.webp");
+}
+
+body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy,
+body main.storefront[data-editorial-demo="ropa"] .clothing-entry .store-search,
+body main.storefront[data-editorial-demo="zapatos-mujer"] .custom-cover > .store-search {
+  z-index: 1;
+}
+
+body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy h1 {
+  max-inline-size: 10ch;
+  font-size: clamp(46px, 7.6vw, 110px) !important;
+  font-weight: 600 !important;
+  text-wrap: balance;
+}
+
+@media (max-width: 760px) {
+  body main.storefront[data-editorial-demo="ropa"] .clothing-entry::after,
+  body main.storefront[data-editorial-demo="zapatos-mujer"] .custom-cover::after {
+    inset-inline-start: 24%;
+    opacity: .62;
+    background-image: linear-gradient(90deg, #251620, #25162020), url("/demo-boutique/blazer-marfil.webp");
+  }
+  body main.storefront[data-editorial-demo="zapatos-mujer"] .custom-cover::after {
+    background-image: linear-gradient(90deg, #251620, #25162020), url("/demo-boutique/retro-vino.webp");
+  }
+}
+
+body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy > em {
+  font-family: var(--hero-highlight-font), Georgia, serif !important;
+}
 html body main.storefront .demo-brand b {
   font-family: var(--store-name-font), Arial, sans-serif !important;
   font-size: clamp(19px, 3vw, 32px) !important;

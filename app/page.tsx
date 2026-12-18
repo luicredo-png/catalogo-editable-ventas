@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { templates, type TemplateKey } from "@/lib/catalog-templates";
 import { demoCoverTextBackdrop, editableEditorialFonts, isEditorialDemo, withEditorialDemoDesign } from "@/lib/demo-editorial";
 import { DemoBrand } from "./demo-brand";
+import { addBoutiqueDemoProducts } from "@/lib/boutique-demo-products";
 import {
   generatedBusinessHeroDefaults,
   isGeneratedBusinessKey,
@@ -295,7 +296,7 @@ export default function Home({
         prioritizeImage(optimizedCatalogImage(next.logoUrl));
         prioritizeImage(next.heroImage.split("|||")[0] || "");
         prioritizeImage(next.collectionBackgroundImage);
-        setProducts(cached.products);
+        setProducts(addBoutiqueDemoProducts(slug, cached.products));
         setStore(next);
         setActiveTemplate(next.templateKey);
         setCatalogLoading(false);
@@ -335,7 +336,7 @@ export default function Home({
         prioritizeImage(optimizedCatalogImage(next.logoUrl));
         prioritizeImage(next.heroImage.split("|||")[0] || "");
         prioritizeImage(next.collectionBackgroundImage);
-        setProducts(d.products);
+        setProducts(addBoutiqueDemoProducts(slug, d.products as Product[]));
         setStore(next);
         setActiveTemplate(next.templateKey);
         try {
@@ -922,6 +923,7 @@ export default function Home({
               template={activeTemplate}
               priority={index === 0}
               revealOnScroll
+              revealDelay={index % 4 * 105}
               open={() => setSelected(p)}
               cartEnabled={cartEnabled}
               addToCart={() => addToCart(p)}
@@ -1667,6 +1669,7 @@ function StoreProductCard({
   template,
   priority = false,
   revealOnScroll = false,
+  revealDelay = 0,
   open,
   cartEnabled,
   addToCart,
@@ -1678,6 +1681,7 @@ function StoreProductCard({
   template: TemplateKey;
   priority?: boolean;
   revealOnScroll?: boolean;
+  revealDelay?: number;
   open: () => void;
   cartEnabled: boolean;
   addToCart: () => void;
@@ -1750,21 +1754,19 @@ function StoreProductCard({
   useEffect(() => {
     const card = cardRef.current;
     if (!card || !revealOnScroll || !("IntersectionObserver" in window) ||
-        typeof card.animate !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // Cards stay readable without JavaScript and do not replay during scrolling.
-    let animation: Animation | undefined;
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Only hide cards that start below the fold. They reveal once, in sequence.
+    if (card.getBoundingClientRect().top < window.innerHeight - 24) return;
+    card.dataset.scrollReveal = "pending";
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      animation = card.animate(
-        [{ opacity: 0.36, translate: "0 14px" }, { opacity: 1, translate: "0 0" }],
-        { duration: 360, easing: "cubic-bezier(.2,.75,.25,1)" },
-      );
-    }, { threshold: 0, rootMargin: "0px 0px 32px" });
+      card.dataset.scrollReveal = "shown";
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px" });
     observer.observe(card);
     return () => {
       observer.disconnect();
-      animation?.cancel();
+      delete card.dataset.scrollReveal;
     };
   }, [revealOnScroll]);
   const tiltCard = (event: React.PointerEvent<HTMLElement>) => {
@@ -1784,6 +1786,7 @@ function StoreProductCard({
     <article
       ref={cardRef}
       className="store-product"
+      style={revealOnScroll ? { "--product-reveal-delay": `${revealDelay}ms` } as React.CSSProperties : undefined}
       onPointerMove={tiltCard}
       onPointerLeave={resetCardTilt}
     >

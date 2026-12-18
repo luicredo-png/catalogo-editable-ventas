@@ -1,9 +1,10 @@
 // Only shared demos use these presets. Customer catalogs use their own settings.
 export const editorialDemos = {
+  ropa: { paper: "#e9e2da", surface: "#fcf8f4", ink: "#2f1924", accent: "#492936", display: "bodoni-moda", product: "dm-sans", body: "geist-sans" },
   restaurantes: { paper: "#f1ded0", surface: "#fff8ee", ink: "#3a231e", accent: "#742e29", display: "libre-baskerville", product: "libre-baskerville", body: "inter" },
   "detalles-romanticos": { paper: "#f8e6e8", surface: "#fff6f5", ink: "#411c2a", accent: "#9c203b", display: "cormorant", product: "cormorant", body: "dm-sans" },
   mujer: { paper: "#e8e9ef", surface: "#ffffff", ink: "#1c2030", accent: "#262d4c", display: "inter", product: "inter", body: "geist-sans" },
-  "zapatos-mujer": { paper: "#e7ceba", surface: "#fff3e4", ink: "#38231b", accent: "#703e2e", display: "playfair", product: "dm-sans", body: "dm-sans" },
+  "zapatos-mujer": { paper: "#ede9e4", surface: "#fffdfa", ink: "#282126", accent: "#692c43", display: "playfair", product: "dm-sans", body: "dm-sans" },
   perfumeria: { paper: "#eae2ee", surface: "#fdf7ff", ink: "#261833", accent: "#3c2851", display: "newsreader", product: "newsreader", body: "inter" },
   postres: { paper: "#f9ebbf", surface: "#fffaf0", ink: "#3e2421", accent: "#74364a", display: "abril", product: "abril", body: "outfit" },
   accesorios: { paper: "#dfeae8", surface: "#f6fcf9", ink: "#193b36", accent: "#28554d", display: "bodoni-moda", product: "bodoni-moda", body: "dm-sans" },
