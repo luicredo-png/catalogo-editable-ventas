@@ -196,6 +196,53 @@ body main.storefront[data-editorial-demo="restaurantes"] .hero-copy h1 {
   font-weight: 700 !important;
 }
 
+body main.storefront[data-editorial-demo="restaurantes"] .hero-copy > span {
+  display: inline-block;
+  padding: 6px 10px;
+  background: #742e29;
+  color: #fff8ee !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+
+body main.storefront[data-editorial-demo="restaurantes"] .hero-copy > em {
+  color: #ffddbd !important;
+}
+
+body main.storefront[data-editorial-demo="restaurantes"] .store-product-info {
+  border-top: 3px solid #b26b50;
+}
+
+body main.storefront[data-editorial-demo="restaurantes"] :is(.configure-order, .colors > button) {
+  background: var(--accent) !important;
+  color: #fff8ee !important;
+}
+
+body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy {
+  max-width: min(92vw, 680px);
+}
+
+body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy h1 {
+  font-size: clamp(58px, 9vw, 142px) !important;
+  line-height: .9 !important;
+  letter-spacing: .015em !important;
+  max-inline-size: 9ch;
+}
+
+body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy > em {
+  font-family: var(--hero-highlight-font), sans-serif !important;
+  font-size: clamp(25px, 4vw, 52px) !important;
+  line-height: 1 !important;
+  font-style: normal !important;
+  letter-spacing: .08em;
+}
+
+body main.storefront[data-editorial-demo="ropa"] .clothing-entry-copy > span {
+  font-family: var(--hero-eyebrow-font), sans-serif !important;
+  letter-spacing: .18em !important;
+}
+
 body main.storefront[data-editorial-demo="detalles-romanticos"] .hero-copy h1 {
   font-size: clamp(44px, 7vw, 102px) !important;
   font-style: italic !important;

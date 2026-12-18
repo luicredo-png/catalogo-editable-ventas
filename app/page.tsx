@@ -276,7 +276,7 @@ export default function Home({
       new URLSearchParams(location.search).get("tienda") ||
       template;
     const cacheKey = `catalog-cache:${slug}`;
-    const waitsForSavedCatalog = Boolean(tenantSlug) || slug !== template || slug === "ropa" || isEditorialDemo(slug);
+    const waitsForSavedCatalog = Boolean(tenantSlug) || slug !== template || isEditorialDemo(slug);
     let showedCachedCatalog = false;
     try {
       const cached = JSON.parse(localStorage.getItem(cacheKey) || "null") as {
@@ -699,7 +699,7 @@ export default function Home({
             {isVideoMedia(clothingHero) && (
               <video className="hero-cover-video" src={clothingHero} autoPlay muted loop playsInline />
             )}
-            {store.logoUrl && (
+            {store.logoUrl && !editorialDemo && (
               <img
                 className="hero-center-logo"
                 src={optimizedCatalogImage(store.logoUrl)}
