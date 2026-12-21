@@ -7,6 +7,29 @@ export default {
   async fetch(request: Request, env: Bindings, ctx: Context) {
     const url = new URL(request.url);
     const accept = request.headers.get('accept') ?? '';
+    const assets = (env as unknown as {
+      ASSETS?: { fetch: (request: Request) => Promise<Response> };
+    }).ASSETS;
+    const isTenantShell =
+      url.pathname === '/' &&
+      url.hostname.endsWith('.xn--micatlogo-41a.shop') &&
+      url.hostname !== 'xn--micatlogo-41a.shop';
+
+    // Tenant home pages are client-rendered after the catalog data loads.
+    // Serve the prebuilt shell directly so a large catalog cannot exhaust the
+    // Worker CPU budget during the initial HTML render (Cloudflare 1102).
+    if (
+      assets && isTenantShell && url.search === '' && request.method === 'GET' &&
+      accept.includes('text/html') && !request.headers.has('rsc') &&
+      !request.headers.has('next-router-state-tree') && !request.headers.has('range')
+    ) {
+      const shell = await assets.fetch(new Request(new URL('/', request.url)));
+      const headers = new Headers(shell.headers);
+      headers.set('content-type', 'text/html; charset=UTF-8');
+      headers.set('cache-control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600');
+      return new Response(shell.body, { status: shell.status, headers });
+    }
+
     if (
       url.hostname !== 'gmpaonyx.xn--micatlogo-41a.shop' ||
       url.pathname !== '/' || url.search || request.method !== 'GET' ||
