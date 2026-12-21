@@ -68,16 +68,14 @@ body main.storefront :is(.store-hero,.clothing-entry)>.store-social-links a[aria
 /* Orden móvil definitivo: selector visible, CTA contrastado y redes debajo del buscador. */
 @media(max-width:760px){
  body main.storefront .demo-mobile-switcher{position:relative!important;padding-right:8px!important}
- body main.storefront .demo-mobile-switcher::after{
-  content:"⌄";position:absolute;z-index:3;right:22px;top:50%;transform:translateY(-45%);
-  color:var(--accent);font-size:24px;font-weight:950;line-height:1;pointer-events:none
- }
+ body main.storefront .demo-mobile-switcher::after{display:none!important}
+ body main.storefront .demo-mobile-select-wrap{position:relative!important;display:block!important;min-width:0!important;width:100%!important}
  body main.storefront .demo-mobile-switcher select{
   appearance:none!important;-webkit-appearance:none!important;padding-right:46px!important;
   border-color:color-mix(in srgb,var(--accent),#fff 12%)!important
  }
  body main.storefront .demo-mobile-switcher .demo-mobile-arrow{
-  position:absolute!important;z-index:4!important;right:22px!important;top:50%!important;
+  position:absolute!important;z-index:4!important;right:16px!important;top:50%!important;
   transform:translateY(-52%)!important;color:var(--accent)!important;font-size:24px!important;
   font-weight:950!important;line-height:1!important;pointer-events:none!important
  }

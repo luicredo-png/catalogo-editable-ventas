@@ -675,14 +675,16 @@ export default function Home({
             </div>
             <label className="demo-mobile-switcher">
               <span>CAMBIAR DEMO</span>
-              <select
-                value={activeTemplate}
-                onChange={(event) => (location.href = `/${event.target.value}`)}
-                aria-label="Cambiar de demo"
-              >
-                {catalogMenuItems.map((item) => <option value={item.key} key={item.key}>{item.label}</option>)}
-              </select>
-              <span className="demo-mobile-arrow" aria-hidden="true">⌄</span>
+              <span className="demo-mobile-select-wrap">
+                <select
+                  value={activeTemplate}
+                  onChange={(event) => (location.href = `/${event.target.value}`)}
+                  aria-label="Cambiar de demo"
+                >
+                  {catalogMenuItems.map((item) => <option value={item.key} key={item.key}>{item.label}</option>)}
+                </select>
+                <span className="demo-mobile-arrow" aria-hidden="true">⌄</span>
+              </span>
             </label>
             {<button
               onClick={() => (location.href = `/admin?catalogo=${activeTemplate}`)}
