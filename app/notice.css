@@ -605,6 +605,14 @@ body main.storefront .store-search input::placeholder{color:var(--search-color,#
  }
  .demo-mobile-switcher span{font-size:8px;font-weight:950;letter-spacing:.11em;color:var(--accent)}
  .demo-mobile-switcher select{width:100%;min-height:42px;padding:0 12px;border:1px solid color-mix(in srgb,var(--store-text),transparent 76%);border-radius:11px;background:var(--store-bg);color:var(--store-text);font-size:13px;font-weight:850}
+ body main.storefront.clothing-store .store-header .demo-mobile-switcher{
+  display:grid!important;grid-column:1/-1!important;grid-row:2!important;grid-template-columns:auto minmax(0,1fr)!important;
+  align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important
+ }
+ body main.storefront.clothing-store .store-header .demo-mobile-switcher select{
+  display:block!important;min-width:0!important;appearance:none!important;-webkit-appearance:none!important;
+  padding-right:46px!important
+ }
  body main.storefront .store-hero>.store-search{margin-bottom:64px!important}
  body main.storefront.clothing-store .clothing-entry{padding-bottom:160px!important}
  body main.storefront.clothing-store .clothing-hero-search{left:18px!important;right:18px!important;bottom:76px!important;width:auto!important;margin:0!important}

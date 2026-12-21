@@ -76,6 +76,11 @@ body main.storefront :is(.store-hero,.clothing-entry)>.store-social-links a[aria
   appearance:none!important;-webkit-appearance:none!important;padding-right:46px!important;
   border-color:color-mix(in srgb,var(--accent),#fff 12%)!important
  }
+ body main.storefront .demo-mobile-switcher .demo-mobile-arrow{
+  position:absolute!important;z-index:4!important;right:22px!important;top:50%!important;
+  transform:translateY(-52%)!important;color:var(--accent)!important;font-size:24px!important;
+  font-weight:950!important;line-height:1!important;pointer-events:none!important
+ }
  body main.storefront :is(.hero-cta,.clothing-entry-copy>a){
   position:relative!important;z-index:8!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;
   min-width:158px!important;min-height:50px!important;padding:0 22px!important;

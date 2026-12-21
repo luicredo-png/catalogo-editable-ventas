@@ -682,6 +682,7 @@ export default function Home({
               >
                 {catalogMenuItems.map((item) => <option value={item.key} key={item.key}>{item.label}</option>)}
               </select>
+              <span className="demo-mobile-arrow" aria-hidden="true">⌄</span>
             </label>
             {<button
               onClick={() => (location.href = `/admin?catalogo=${activeTemplate}`)}

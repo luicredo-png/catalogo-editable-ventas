@@ -22,6 +22,14 @@
 .storefront.template-ropa .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}.storefront.template-ropa .store-photo{height:auto!important;aspect-ratio:1/1!important}.storefront.template-ropa .store-photo>.catalog-gallery-media{width:100%!important;height:100%!important;object-fit:cover!important}.storefront.template-ropa .card-photo-thumbs{max-width:calc(100% - 18px)!important}.storefront.template-ropa .photo-gallery-strip{height:58px!important;padding:7px!important}.storefront.template-ropa .store-product-info h2{font-size:20px!important;line-height:1.05!important}.storefront.template-ropa .store-product-info>small{font-size:9px!important}
 @media(max-width:980px){.storefront.template-ropa .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;padding-inline:9px!important}.storefront.template-ropa .store-product-info{padding:11px!important}.storefront.template-ropa .store-product-info h2{min-height:34px!important;font-size:17px!important}.storefront.template-ropa .card-photo-thumbs button{flex:0 0 44px!important;width:44px!important;height:44px!important}}
 @media(max-width:430px){.storefront.template-ropa .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.storefront.template-ropa .photo-gallery-strip{height:49px!important}.storefront.template-ropa .photo-gallery-strip>button{min-height:37px!important}.storefront.template-ropa .card-photo-thumbs button{flex-basis:38px!important;width:38px!important;height:38px!important}}
+@media(max-width:980px){
+ .storefront.template-mujer .product-grid,
+ .storefront.template-zapatos-mujer .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;padding-inline:9px!important}
+ .storefront.template-mujer .store-product-info,
+ .storefront.template-zapatos-mujer .store-product-info{padding:11px!important}
+ .storefront.template-mujer .store-photo,
+ .storefront.template-zapatos-mujer .store-photo{height:auto!important;aspect-ratio:1/1!important}
+}
 
 /* Ropa: mismas proporciones limpias de la vitrina Revolt. */
 .storefront.template-ropa .store-product .subtle-photo-arrows{display:none!important}
