@@ -24,6 +24,7 @@ export async function PUT(request:Request){
  if(tenant){if(!admin.owner&&admin.tenant!==tenant)return privateError(403,'forbidden')}else if(!admin.owner&&!admin.demo)return privateError(403,'forbidden');
  const body=await request.json().catch(()=>null) as {content?:unknown}|null;
  const content=normalizeAccountingLanding(body?.content);
+ if(content.showCatalogButton&&!content.catalogUrl)return privateError(400,'invalid_catalog_url');
  if(tenant){
   const updated=await env.DB.prepare('UPDATE stores SET name=?,whatsapp=?,category_settings=? WHERE slug=? AND owner_id=?')
    .bind(content.brand,content.whatsapp,JSON.stringify(content),slug,'site-tenant:'+tenant).run();

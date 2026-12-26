@@ -100,3 +100,12 @@
 .accounting-footer .accounting-social-links a:hover{transform:translateY(-2px);filter:brightness(1.12)}
 .accounting-footer .accounting-social-links a:active{transform:translateY(2px) scale(.96);filter:brightness(.94);box-shadow:inset 0 4px 8px #0006,0 3px 8px #0007}
 .accounting-footer .accounting-social-links a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+.accounting-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.accounting-hero .accounting-catalog-link{background:#101e39ed;border-color:#94b6f3;box-shadow:none}
+.accounting-hero .accounting-catalog-link:focus-visible{outline:2px solid white;outline-offset:3px}
+#edit-catalog .landing-fields{grid-template-columns:minmax(0,1fr);margin-top:16px}
+@media(max-width:680px){
+ .accounting-hero:has(.accounting-catalog-link){display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:24px;padding-bottom:20px}
+ .accounting-hero:has(.accounting-catalog-link)>.accounting-pillars{position:relative;inset:auto}
+}

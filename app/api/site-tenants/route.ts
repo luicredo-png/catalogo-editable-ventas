@@ -28,6 +28,8 @@ export async function POST(request:Request){
   let saved:unknown=defaultAccountingLanding;try{saved=source?.category_settings?JSON.parse(String(source.category_settings)):defaultAccountingLanding}catch{}
   const content=normalizeAccountingLanding(saved);
   content.brand=name;
+  content.catalogUrl='';
+  content.showCatalogButton=false;
   const passwordHash=await hashPassword(password),createdAt=new Date().toISOString();
   if(source){
    const record:Record<string,unknown>={...source,owner_id:'site-tenant:'+slug,owner_email:'',template_key:'site:accounting',slug,name,category_settings:JSON.stringify(content),created_at:createdAt};delete record.id;
