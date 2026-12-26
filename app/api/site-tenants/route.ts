@@ -2,9 +2,14 @@ import {env} from 'cloudflare:workers';
 import {authorize,privateError} from '@/lib/admin-auth';
 import {hashPassword} from '@/lib/passwords';
 import {defaultAccountingLanding,normalizeAccountingLanding} from '@/lib/accounting-landing';
+import {WEBSITE_CREATOR} from '@/lib/creator-domains';
 
 function usernameFromBusiness(name:string){return name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)}
-async function owner(request:Request){const admin=await authorize(request,env);return admin instanceof Response?admin:!admin.owner?privateError(403,'owner_required'):null}
+async function owner(request:Request){
+ if(new URL(request.url).hostname!==WEBSITE_CREATOR)return privateError(404,'not_found');
+ const admin=await authorize(request,env);
+ return admin instanceof Response?admin:!admin.owner?privateError(403,'owner_required'):null;
+}
 
 export async function GET(request:Request){
  const denied=await owner(request);if(denied)return denied;
@@ -16,10 +21,10 @@ export async function POST(request:Request){
  const denied=await owner(request);if(denied)return denied;
  let body:Record<string,unknown>;try{body=await request.json<Record<string,unknown>>()}catch{return privateError(400,'invalid_request')}
  const slug=String(body.slug||'').trim().toLowerCase(),name=String(body.name||'').trim(),password=String(body.password||''),username=usernameFromBusiness(name);
- if(!/^[a-z0-9][a-z0-9-]{1,43}[a-z0-9]$/.test(slug)||['www','creador','admin','api','login'].includes(slug))return privateError(400,'invalid_slug');
+ if(!/^[a-z0-9][a-z0-9-]{1,43}[a-z0-9]$/.test(slug)||['www','creador','admin','api','login','demo','elmartillazo'].includes(slug))return privateError(400,'invalid_slug');
  if(!name||name.length>80||username.length<3||password.length<12||password.length>128)return privateError(400,'invalid_fields');
  try{
-  const source=await env.DB.prepare('SELECT * FROM stores WHERE slug=?').bind('landing-contable').first<Record<string,unknown>>();
+  const source=await env.DB.prepare('SELECT * FROM stores WHERE slug=? AND owner_id=?').bind('landing-contable','public:catalog-demo').first<Record<string,unknown>>();
   let saved:unknown=defaultAccountingLanding;try{saved=source?.category_settings?JSON.parse(String(source.category_settings)):defaultAccountingLanding}catch{}
   const content=normalizeAccountingLanding(saved);
   content.brand=name;

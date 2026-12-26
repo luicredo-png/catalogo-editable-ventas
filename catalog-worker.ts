@@ -1,4 +1,5 @@
 import app from 'vinext/server/app-router-entry';
+import { CATALOG_CREATOR } from './lib/creator-domains';
 
 type Bindings = NonNullable<Parameters<typeof app.fetch>[1]>;
 type Context = NonNullable<Parameters<typeof app.fetch>[2]>;
@@ -13,7 +14,7 @@ export default {
     const isTenantShell =
       url.pathname === '/' &&
       url.hostname.endsWith('.xn--micatlogo-41a.shop') &&
-      url.hostname !== 'xn--micatlogo-41a.shop';
+      url.hostname !== CATALOG_CREATOR;
 
     // Tenant home pages are client-rendered after the catalog data loads.
     // Serve the prebuilt shell directly so a large catalog cannot exhaust the

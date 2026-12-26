@@ -1,14 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { env } from 'cloudflare:workers';
 import { authorize, privateError } from './lib/admin-auth';
+import { CATALOG_CREATOR, WEBSITE_CREATOR, WEBSITE_DOMAIN, isWebsiteCatalog, siteTenantFromHost } from './lib/creator-domains';
 
 export async function middleware(request: NextRequest) {
   const { pathname, hostname } = new URL(request.url);
-  const siteRoot=hostname==='sitioweb.shop'||hostname==='www.sitioweb.shop';
-  const siteCreator=hostname==='creador.sitioweb.shop';
-  const siteMatch=hostname.match(/^([a-z0-9][a-z0-9-]{1,43}[a-z0-9])\.sitioweb\.shop$/);
-  const siteTenant=siteMatch&&!['www','creador'].includes(siteMatch[1])?siteMatch[1]:'';
-  const siteCatalogTenant=siteTenant==='elmartillazo';
+  const siteRoot=hostname===WEBSITE_DOMAIN||hostname===`www.${WEBSITE_DOMAIN}`;
+  const creator=hostname===CATALOG_CREATOR||hostname===WEBSITE_CREATOR;
+  const siteTenant=siteTenantFromHost(hostname);
+  const siteCatalogTenant=isWebsiteCatalog(hostname);
   const siteAdminRoot=Boolean(siteTenant)&&(pathname==='/admin'||pathname.startsWith('/admin/'));
   if (pathname === '/api/auth/login' || pathname === '/api/auth/logout') return NextResponse.next();
   // Only catalog and media reads are anonymous. New APIs are private by default.
@@ -21,8 +21,7 @@ export async function middleware(request: NextRequest) {
   const privateRoute = (pathname.startsWith('/api/') && !publicRead && !selfAuthorizedApi) ||
     pathname === '/inventario' || pathname.startsWith('/inventario/') ||
     pathname === '/estudio-contable/admin' || pathname.startsWith('/estudio-contable/admin/') ||
-    (hostname === 'creador.xn--micatlogo-41a.shop' && pathname === '/') ||
-    (siteCreator && pathname === '/') || siteAdminRoot;
+    (creator && pathname === '/') || siteAdminRoot;
   if (!privateRoute) {
     const response = siteRoot&&pathname==='/'?NextResponse.rewrite(new URL('/sitios-web',request.url)):siteTenant==='demo'&&pathname==='/'?NextResponse.rewrite(new URL('/demo-sitios',request.url)):siteTenant&&!siteCatalogTenant&&pathname==='/'?NextResponse.rewrite(new URL('/estudio-contable',request.url)):NextResponse.next();
     if (hostname === 'gmpaonyx.xn--micatlogo-41a.shop' && pathname === '/') {
@@ -42,7 +41,7 @@ export async function middleware(request: NextRequest) {
   }
   if (!admin.owner && (pathname.startsWith('/api/tenants') || pathname.startsWith('/api/site-tenants') || pathname.startsWith('/api/inventory') || pathname.startsWith('/inventario'))) return privateError(403, 'owner_required');
   const response = siteAdminRoot&&!siteCatalogTenant?NextResponse.rewrite(new URL(siteTenant==='demo'?'/demo-sitios/admin':'/estudio-contable/admin',request.url)):NextResponse.next();
-  if ((hostname === 'creador.xn--micatlogo-41a.shop'||siteCreator) && pathname === '/') return NextResponse.redirect(new URL('/admin',request.url));
+  if (creator && pathname === '/') return NextResponse.redirect(new URL('/admin',request.url));
   response.headers.set('Cache-Control', 'private, no-store');
   response.headers.set('Referrer-Policy', 'no-referrer');
   return response;

@@ -39,7 +39,7 @@ export async function GET(request:Request){
  const template=templates[key];
  let store=await env.DB.prepare('SELECT * FROM stores WHERE owner_id=? AND template_key=?').bind(PUBLIC_OWNER,key).first<Record<string,unknown>>();
  const ownStore=await env.DB.prepare('SELECT * FROM stores WHERE owner_id=? AND template_key=?').bind(user.userId,key).first<Record<string,unknown>>();
- const legacyStore=await env.DB.prepare("SELECT * FROM stores WHERE template_key=? AND owner_id<>? AND owner_id NOT LIKE 'guest:%' ORDER BY id LIMIT 1").bind(key,PUBLIC_OWNER).first<Record<string,unknown>>();
+ const legacyStore=await env.DB.prepare("SELECT * FROM stores WHERE template_key=? AND owner_id<>? AND owner_id NOT LIKE 'guest:%' AND owner_id NOT LIKE 'tenant:%' AND owner_id NOT LIKE 'site-tenant:%' ORDER BY id LIMIT 1").bind(key,PUBLIC_OWNER).first<Record<string,unknown>>();
  const personal=ownStore||legacyStore;
  if(store&&personal&&!String(personal.owner_id).startsWith('guest:')&&Number(store.id)!==Number(personal.id)){
   const sharedId=Number(store.id),personalId=Number(personal.id);

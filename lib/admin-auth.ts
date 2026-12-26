@@ -1,4 +1,5 @@
 import { sessionDigest } from './passwords';
+import { CATALOG_DOMAIN, tenantOwnerForHost, siteTenantFromHost } from './creator-domains';
 export type AuthConfig = { AUTH_SECRET?: string; OWNER_EMAIL?: string; OWNER_PASSWORD_HASH?: string; DB: D1Database };
 export type Administrator = { email: string; subject: string; owner: boolean; demo: boolean; tenant: string; storeId: number | null };
 export const SESSION_COOKIE = '__Host-catalog_session';
@@ -8,10 +9,10 @@ export function authConfigured(config: AuthConfig) {
 }
 export function tenantFromHost(host: string) {
  const normalized=host.toLowerCase();
- if (['xn--micatlogo-41a.shop','www.xn--micatlogo-41a.shop','creador.xn--micatlogo-41a.shop','sitioweb.shop','www.sitioweb.shop','creador.sitioweb.shop'].includes(normalized)) return '';
- const catalog=normalized.match(/^([a-z0-9][a-z0-9-]{1,43}[a-z0-9])\.xn--micatlogo-41a\.shop$/);
- const website=normalized.match(/^([a-z0-9][a-z0-9-]{1,43}[a-z0-9])\.sitioweb\.shop$/);
- return catalog?.[1] || website?.[1] || '';
+ const catalog = normalized.endsWith(`.${CATALOG_DOMAIN}`)
+  ? normalized.slice(0, -(CATALOG_DOMAIN.length + 1)) : '';
+ if (/^[a-z0-9][a-z0-9-]{1,43}[a-z0-9]$/.test(catalog) && !['www','creador'].includes(catalog)) return catalog;
+ return siteTenantFromHost(normalized);
 }
 export function isDemoHost(host: string) {
  return host === 'xn--micatlogo-41a.shop' || host === 'www.xn--micatlogo-41a.shop' || host === 'demo.sitioweb.shop';
@@ -24,7 +25,7 @@ export async function authenticate(request: Request, config: AuthConfig): Promis
  const token = (request.headers.get('cookie') || '').split(';').map(x=>x.trim()).find(x=>x.startsWith(SESSION_COOKIE+'='))?.slice(SESSION_COOKIE.length+1) || '';
  if (!/^[a-f0-9]{64}$/.test(token)) return null;
  const host = new URL(request.url).hostname;
- const row = await config.DB.prepare('SELECT s.user_id,s.owner_email,s.owner_version,s.host,s.expires_at,u.email,u.store_id,u.active,t.slug FROM catalog_sessions s LEFT JOIN catalog_admins u ON u.id=s.user_id LEFT JOIN stores t ON t.id=u.store_id WHERE s.token_hash=? AND s.host=? AND s.expires_at>?').bind(sessionDigest(token,config.AUTH_SECRET!),host,Date.now()).first<Record<string,unknown>>();
+ const row = await config.DB.prepare('SELECT s.user_id,s.owner_email,s.owner_version,s.host,s.expires_at,u.email,u.store_id,u.active,t.slug,t.owner_id FROM catalog_sessions s LEFT JOIN catalog_admins u ON u.id=s.user_id LEFT JOIN stores t ON t.id=u.store_id WHERE s.token_hash=? AND s.host=? AND s.expires_at>?').bind(sessionDigest(token,config.AUTH_SECRET!),host,Date.now()).first<Record<string,unknown>>();
  if (!row) return null;
  if (row.owner_email) {
   if (row.owner_email === 'demo') {
@@ -34,7 +35,7 @@ export async function authenticate(request: Request, config: AuthConfig): Promis
   if (row.owner_email !== config.OWNER_EMAIL!.toLowerCase() || row.owner_version !== sessionDigest(config.OWNER_PASSWORD_HASH!, config.AUTH_SECRET!)) return null;
   return {email:String(row.owner_email),subject:'owner',owner:true,demo:false,tenant:'',storeId:null};
  }
- if (!row.active || !row.slug || tenantFromHost(host) !== row.slug) return null;
+ if (!row.active || !row.slug || tenantFromHost(host) !== row.slug || row.owner_id !== tenantOwnerForHost(host,String(row.slug))) return null;
  return {email:String(row.email),subject:String(row.user_id),owner:false,demo:false,tenant:String(row.slug),storeId:Number(row.store_id)};
 }
 export async function authorize(request: Request, config: AuthConfig): Promise<Administrator | Response> {
