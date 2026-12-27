@@ -93,3 +93,41 @@
  .portfolio-demo .company-cta{white-space:normal;text-align:center}
 }
 @media(prefers-reduced-motion:reduce){.portfolio-demo .demo-client-marquee *{animation:none!important}}
+
+.business-pillars{position:relative;z-index:1;grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0a131de8;color:#fff}
+.business-pillars article{padding:22px clamp(18px,3vw,45px);border-right:1px solid #ffffff25}
+.business-pillars h2{margin:0 0 6px;color:var(--accent);font-size:18px}
+.business-pillars p{margin:0;font-size:15px}
+.portfolio-inmobiliaria .business-hero{flex-direction:column;align-items:stretch;justify-content:flex-end}
+.portfolio-inmobiliaria .business-hero-copy{align-self:flex-start}
+.portfolio-odontologia .business-pillars{margin-right:calc(-1 * clamp(20px,5vw,86px))}
+
+.business-process,.business-benefits{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,70px);align-items:center}
+.business-process img,.business-benefits img{display:block;width:100%;aspect-ratio:4/3;max-height:430px;object-fit:cover;border-radius:15px}
+.business-process ol{grid-template-columns:1fr;gap:6px}
+.business-benefits{padding:clamp(40px,6vw,88px) clamp(22px,7vw,120px);background:#fff}
+.business-benefits header{grid-column:1/-1}
+.business-benefits h2{margin:0 0 14px;font-family:var(--font-space),Arial,sans-serif;font-size:clamp(30px,4vw,56px);line-height:1.05;letter-spacing:-.04em}
+.business-benefits p{max-width:60ch;line-height:1.55}
+.business-reasons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.business-reasons article{padding:15px;background:var(--paper);border-radius:8px}
+.business-reasons article h3{margin:0;font-size:18px}
+.business-reasons article p{margin:9px 0 0}
+.business-closing{position:relative;isolation:isolate;overflow:hidden;min-height:320px}
+.business-closing img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.business-closing::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--dark),color-mix(in srgb,var(--dark),transparent 20%))}
+.business-closing a{display:inline-flex;align-items:center;gap:12px;min-height:46px;padding:12px 17px;border-radius:8px;background:var(--accent);color:var(--dark);font-weight:800}
+.portfolio-demo .client-marquee-name{color:#e4ebf5;text-align:center;font-size:13px;letter-spacing:.06em}
+.portfolio-demo :is(.text-reveal,.image-reveal):focus-within{opacity:1}
+.demo-editor-preview :is(.business-process,.business-benefits,.business-pillars){grid-template-columns:1fr}
+.demo-editor-preview .business-benefits{padding:25px 18px}
+.demo-editor-preview .business-pillars{margin:0}
+
+@media(max-width:680px){
+ .business-process,.business-benefits,.business-pillars{grid-template-columns:1fr}
+ .business-pillars article{border-right:0;border-bottom:1px solid #ffffff25}
+ .portfolio-odontologia .business-pillars{margin:0}
+ .portfolio-inmobiliaria .business-hero{min-height:0}
+ .portfolio-inmobiliaria .business-hero-copy{padding-bottom:54px}
+ .business-reasons{grid-template-columns:1fr}
+}

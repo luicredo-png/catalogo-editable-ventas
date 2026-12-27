@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect,useState,type ChangeEvent} from 'react';
-import {defaultDemoSites,normalizeDemoSites,type DemoSite,type DemoSitesContent} from '@/lib/demo-sites';
+import {defaultDemoSites,normalizeDemoSites,type DemoSite,type DemoSitesContent,type DemoPoint} from '@/lib/demo-sites';
 import {normalizeCatalogUrl} from '@/lib/accounting-landing';
 import {BusinessDemoView} from '../page';
 import './demo-admin.css';
@@ -38,6 +38,17 @@ function Photo({label,value,onChange}:{label:string;value:string;onChange:(value
   <label><span>{busy?'Subiendo…':'Subir una imagen'}</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload} disabled={busy}/></label>
   {error&&<small role="alert">{error}</small>}
  </div>;
+}
+
+function Points({label,items,onChange}:{label:string;items:DemoPoint[];onChange:(items:DemoPoint[])=>void}){
+ function set(index:number,part:0|1,value:string){
+  onChange(items.map((item,i):DemoPoint=>i!==index?item:part===0?[value,item[1]]:[item[0],value]));
+ }
+ return <div className="demo-editor-cards">{items.map(([title,description],index)=><fieldset key={index}>
+  <legend>{label} {index+1}</legend>
+  <Field label="Título" value={title} onChange={value=>set(index,0,value)}/>
+  <Field label="Descripción" value={description} area onChange={value=>set(index,1,value)}/>
+ </fieldset>)}</div>;
 }
 
 const brandFields=[
@@ -131,6 +142,7 @@ export default function DemoSitesAdmin(){
      <label><span>Color oscuro</span><input type="color" value={site.dark} onChange={event=>patch({dark:event.target.value})}/></label>
      <Photo label="Imagen de portada" value={site.image} onChange={image=>patch({image})}/>
     </div>
+    <Points label="Destacado de portada" items={site.pillars} onChange={pillars=>patch({pillars})}/>
    </article>
    <article data-preview=".business-actions"><h2>Botón de catálogo</h2>
     <label className="demo-editor-toggle"><input type="checkbox" checked={site.showCatalogButton} onChange={event=>patch({showCatalogButton:event.target.checked})}/> Mostrar botón «Ver catálogo»</label>
@@ -149,17 +161,35 @@ export default function DemoSitesAdmin(){
     <Field label="Texto" value={site.about} area onChange={about=>patch({about})}/>
     <Photo label="Imagen de presentación" value={site.aboutImage} onChange={aboutImage=>patch({aboutImage})}/>
    </div></article>
-   <article data-preview=".business-process"><h2>Pasos de atención</h2><div className="demo-editor-fields">
+   <article data-preview="#proceso"><h2>Pasos de atención</h2><div className="demo-editor-fields">
     <Field label="Título" value={site.processTitle} onChange={processTitle=>patch({processTitle})}/>
     {Array.from({length:3},(_,index)=><Field key={index} label={`Paso ${index+1}`} value={site.steps[index]||''} onChange={value=>patch({steps:Array.from({length:3},(_,i)=>i===index?value:site.steps[i]||'')})}/>)}
+    <Photo label="Imagen de pasos de atención" value={site.processImage} onChange={processImage=>patch({processImage})}/>
    </div></article>
+   <article data-preview="#beneficios"><h2>Beneficios</h2><div className="demo-editor-fields">
+    <Field label="Título de beneficios" value={site.whyTitle} onChange={whyTitle=>patch({whyTitle})}/>
+    <Field label="Introducción" value={site.whyIntro} area onChange={whyIntro=>patch({whyIntro})}/>
+    <Photo label="Imagen de beneficios" value={site.whyImage} onChange={whyImage=>patch({whyImage})}/>
+   </div><Points label="Beneficio" items={site.reasons} onChange={reasons=>patch({reasons})}/></article>
    <article data-preview=".business-closing"><h2>Cierre</h2><div className="demo-editor-fields">
     <Field label="Título" value={site.closingTitle} onChange={closingTitle=>patch({closingTitle})}/>
     <Field label="Texto" value={site.closingCopy} area onChange={closingCopy=>patch({closingCopy})}/>
+    <Photo label="Imagen de cierre" value={site.closingImage} onChange={closingImage=>patch({closingImage})}/>
    </div></article>
-   <article data-preview="#contacto"><h2>Contacto y aliados</h2><div className="demo-editor-fields">
+   <article data-preview=".client-marquee"><h2>Marquesina</h2>
+    <label className="demo-editor-toggle"><input type="checkbox" checked={site.showClientMarquee} onChange={event=>patch({showClientMarquee:event.target.checked})}/> Mostrar marquesina</label>
+    <div className="demo-editor-fields">
+     <Field label="Título de la marquesina" value={site.marqueeTitle} onChange={marqueeTitle=>patch({marqueeTitle})}/>
+     <Field label="Nombres de clientes (separados por coma)" value={clientLists[site.id]??site.clients.join(', ')} area onChange={value=>{setClientLists(current=>({...current,[site.id]:value}));patch({clients:value.split(',').map(item=>item.trim()).filter(Boolean)})}}/>
+     {site.clientLogos.map((logo,index)=><div className="demo-photo" key={index}>
+      <Photo label={`Logo ${index+1}`} value={logo} onChange={value=>patch({clientLogos:site.clientLogos.map((item,i)=>i===index?value:item)})}/>
+      <button type="button" onClick={()=>patch({clientLogos:site.clientLogos.filter((_,i)=>i!==index)})}>Quitar logo</button>
+     </div>)}
+     {site.clientLogos.length<20&&<button type="button" onClick={()=>patch({clientLogos:[...site.clientLogos,'']})}>Añadir logo</button>}
+    </div>
+   </article>
+   <article data-preview="#contacto"><h2>Contacto</h2><div className="demo-editor-fields">
     {contactFields.map(([key,label])=><Field key={key} label={label} value={site[key]} onChange={value=>patch({[key]:value})}/>)}
-    <Field label="Aliados de la marquesina (separados por coma)" value={clientLists[site.id]??site.clients.join(', ')} area onChange={value=>{setClientLists(current=>({...current,[site.id]:value}));patch({clients:value.split(',').map(item=>item.trim()).filter(Boolean)})}}/>
    </div></article>
   </section>
   <aside className={`demo-editor-preview${showPreview?' is-open':''}`} aria-label="Vista previa en vivo">

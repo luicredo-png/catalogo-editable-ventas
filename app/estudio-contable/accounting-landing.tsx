@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState,type ChangeEvent,type CSSProperties} from 'react';
+import {ClientMarquee,useLandingReveal} from '../landing-effects';
 import {accountingIconKeys,defaultAccountingLanding,normalizeAccountingLanding,normalizeCatalogUrl,type AccountingLanding,type LandingItem} from '@/lib/accounting-landing';
 
 const iconNames:Record<string,string>={ledger:'Documento',chart:'Gráfico',growth:'Crecimiento',shield:'Escudo',balance:'Balanza',people:'Equipo',briefcase:'Maletín',target:'Objetivo',folder:'Carpeta',calculator:'Calculadora',check:'Check',building:'Empresa'};
@@ -25,34 +26,13 @@ function wa(content:AccountingLanding,text:string){return `https://api.whatsapp.
 function BrandLogo({content}:{content:AccountingLanding}){return <img className="accounting-logo" src={content.logoImage} alt={`Logo de ${content.brand}`}/>}
 function socialHref(value:string,network?:'instagram'|'facebook'){const clean=value.trim();if(!clean)return '';if(/^https?:\/\//i.test(clean))return clean;if(!network)return `https://${clean}`;return `https://${network}.com/${clean.replace(/^@/,'').replace(/^\/+|\/+$/g,'')}`}
 function AccountingSocials({content}:{content:AccountingLanding}){const links=[{name:'Instagram',href:socialHref(content.instagram,'instagram'),icon:<img src="/social/instagram.svg" alt=""/>},{name:'Facebook',href:socialHref(content.facebook,'facebook'),icon:<img src="/social/facebook.svg" alt=""/>},{name:'TikTok',href:socialHref(content.tiktokUrl),icon:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 3h3c.3 1.8 1.4 3 3.1 3.5v3a8.2 8.2 0 0 1-3.1-1v6.1a5.4 5.4 0 1 1-4.7-5.3v3.1a2.3 2.3 0 1 0 1.7 2.2V3Z" fill="currentColor"/></svg>},{name:'Ubicación',href:socialHref(content.locationUrl),icon:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="9" r="2.3" fill="currentColor"/></svg>},{name:'WhatsApp',href:content.whatsapp.replace(/\D/g,'')?wa(content,'Hola, deseo información sobre sus servicios contables.'):'',icon:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l5.3-1.3A9.5 9.5 0 1 0 12 2Zm0 17.2a7.7 7.7 0 0 1-3.9-1.1l-.4-.2-3.1.8.8-3-.2-.4A7.7 7.7 0 1 1 12 19.2Zm4.2-5.8c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1-1.4-.7-2.4-1.3-3.3-2.9-.2-.3.2-.4.6-1 .1-.2.1-.4 0-.5l-.7-1.7c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.8.9-1.1 2-.3 3.8 1.5 3.5 4.3 4.8 6.9 5.5.7.2 1.4.2 1.9.1.6-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2-.2-.2-.4-.3-.7-.4Z" fill="currentColor"/></svg>}].filter(link=>link.href);if(!links.length)return null;return <div className="accounting-social-block"><strong>Nuestras redes:</strong><nav className="accounting-social-links" aria-label="Redes sociales y ubicación">{links.map(link=><a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.name} title={link.name}>{link.icon}</a>)}</nav></div>}
-function ClientMarquee({logos,preview=false}:{logos:string[];preview?:boolean}){if(!logos.length)return preview?<section className="client-marquee client-marquee-empty"><p>EMPRESAS QUE CONFÍAN EN NOSOTROS</p><div><b>La marquesina aparecerá aquí</b><span>Sube los logos desde la sección “Clientes”.</span></div></section>:null;const repeated=Array.from({length:Math.max(6,logos.length)},(_,index)=>logos[index%logos.length]);return <section className="client-marquee" aria-label="Clientes que confían en nosotros"><p>EMPRESAS QUE CONFÍAN EN NOSOTROS</p><div className="client-marquee-track">{[0,1].map(copy=><div key={copy} aria-hidden={copy===1}>{repeated.map((logo,index)=><span key={`${copy}-${index}`}><img src={logo} alt={copy?'':`Logo de cliente ${(index%logos.length)+1}`}/></span>)}</div>)}</div></section>}
-
 export function LandingView({content,preview=false,adminHref='/estudio-contable/admin'}:{content:AccountingLanding;preview?:boolean;adminHref?:string}){
- const landingRef=useRef<HTMLElement>(null);
+ const landingRef=useLandingReveal(
+  '.accounting-hero>div>span,.accounting-hero h1,.accounting-hero p,.accounting-hero-actions,.accounting-copy>small,.accounting-copy>h2,.accounting-copy>p,.section-heading>small,.section-heading>h2,.section-heading>p,.accounting-pillars article>div,.approach-list article>div,.accounting-services article>div,.reason-grid article>div,.accounting-cta>h2,.accounting-cta>p,.accounting-footer>div',
+  '.about-block>img,.approach-block>img,.accounting-why>img',
+  preview,
+ );
  const catalogUrl=content.showCatalogButton?normalizeCatalogUrl(content.catalogUrl):'';
- useEffect(()=>{
-  const root=landingRef.current;
-  if(!root||preview||!('IntersectionObserver' in window))return;
-  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  if(motion.matches)return;
-  const elements=Array.from(root.querySelectorAll<HTMLElement>('.accounting-hero>div>span,.accounting-hero h1,.accounting-hero p,.accounting-hero-actions,.accounting-copy>small,.accounting-copy>h2,.accounting-copy>p,.section-heading>small,.section-heading>h2,.section-heading>p,.accounting-pillars article>div,.approach-list article>div,.accounting-services article>div,.reason-grid article>div,.accounting-cta>h2,.accounting-cta>p,.accounting-footer>div'));
-  const images=Array.from(root.querySelectorAll<HTMLElement>('.about-block>img,.approach-block>img,.accounting-why>img'));
-  const observer=new IntersectionObserver(entries=>{
-   entries.forEach(entry=>{
-    if(entry.isIntersecting){entry.target.classList.add(entry.target.classList.contains('image-reveal')?'image-revealed':'text-revealed');observer.unobserve(entry.target)}
-   });
-  },{threshold:0.08,rootMargin:'0px 0px -24px 0px'});
-  elements.forEach(element=>{
-   const siblings=elements.filter(item=>item.parentElement===element.parentElement);
-   const delay=Math.min(siblings.indexOf(element),3)*140+(element.closest('.accounting-hero')?220:0);
-   element.style.setProperty('--reveal-delay',`${delay}ms`);
-   element.classList.add('text-reveal');observer.observe(element);
-  });
-  images.forEach(image=>{image.classList.add('image-reveal');observer.observe(image)});
-  const showAll=()=>{if(motion.matches){observer.disconnect();elements.forEach(element=>element.classList.add('text-revealed'));images.forEach(image=>image.classList.add('image-revealed'))}};
-  motion.addEventListener('change',showAll);
-  return ()=>{observer.disconnect();motion.removeEventListener('change',showAll);elements.forEach(element=>{element.classList.remove('text-reveal','text-revealed');element.style.removeProperty('--reveal-delay')});images.forEach(image=>image.classList.remove('image-reveal','image-revealed'))};
- },[preview]);
  const typography={'--landing-body-font':landingFonts[content.bodyFont]||landingFonts.outfit,'--landing-heading-font':landingFonts[content.headingFont]||landingFonts.space,'--landing-hero-scale':String(content.heroSize/100),'--landing-heading-scale':String(content.headingSize/100),'--landing-body-scale':String(content.bodySize/100)} as CSSProperties;
  return <main ref={landingRef} style={typography} className={`accounting-landing${preview?' is-preview':''}${content.headerLayout==='logo-first'?' logo-led-header':''}`}>
  <div className="accounting-notice"><span>{content.topNotice}</span><a href={wa(content,'Hola, deseo recibir información sobre sus servicios contables.')} target="_blank" rel="noreferrer">{content.brochureLabel} <b>→</b></a></div>

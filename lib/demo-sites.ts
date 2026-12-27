@@ -1,6 +1,9 @@
 import {normalizeCatalogUrl} from './accounting-landing';
+import {demoSections} from './demo-sections';
 
 export type DemoCard = [string, string, string];
+export type DemoPoint = [string, string];
+type SupportedDemo = keyof typeof demoSections;
 
 export type DemoSite = {
  id: string; label: string; brand: string; brandLine: string; tag: string;
@@ -8,8 +11,11 @@ export type DemoSite = {
  catalogUrl: string; showCatalogButton: boolean;
  image: string; aboutImage: string; accent: string; dark: string;
  aboutTitle: string; about: string; sectionTitle: string; sectionIntro: string;
- processTitle: string; steps: string[]; closingTitle: string; closingCopy: string;
- cards: DemoCard[]; clients: string[]; phone: string; whatsapp: string; address: string; email: string;
+ processTitle: string; steps: string[]; processImage: string;
+ pillars: DemoPoint[]; whyTitle: string; whyIntro: string; whyImage: string; reasons: DemoPoint[];
+ closingTitle: string; closingCopy: string; closingImage: string;
+ cards: DemoCard[]; clients: string[]; clientLogos: string[]; showClientMarquee: boolean; marqueeTitle: string;
+ phone: string; whatsapp: string; address: string; email: string;
 };
 
 export type DemoSitesContent = { demos: DemoSite[]; legalAreas: [string,string][] };
@@ -19,7 +25,9 @@ export const accountingDemoLabel = 'Estudio contable';
 const photo = (id: string, width: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=82`;
 const contact = {phone:'(+51) 999 999 999', whatsapp:'51999999999', address:'Lima, Perú', email:'',catalogUrl:'',showCatalogButton:false};
 
-export const defaultDemoSites: DemoSitesContent = {
+const sampleClientNames = ['ESTUDIO NORTE','GRUPO ANDES','PROYECTO SUR','EQUIPO PACÍFICO','COMUNIDAD LIMA'];
+type BaseDemo = Omit<DemoSite,'pillars'|'whyTitle'|'whyIntro'|'whyImage'|'reasons'|'processImage'|'closingImage'|'clientLogos'|'showClientMarquee'|'marqueeTitle'>;
+const baseSites: {demos:BaseDemo[];legalAreas:DemoSitesContent['legalAreas']} = {
  demos: [
   {...contact, ...{
     "id": "abogados",
@@ -247,6 +255,30 @@ function strings(value:unknown,fallback:string[],count:number,length:number){
  return Array.isArray(value)?value.filter((item):item is string=>typeof item==='string').slice(0,count).map(item=>item.slice(0,length)):fallback;
 }
 
+export const defaultDemoSites: DemoSitesContent = {
+ legalAreas:baseSites.legalAreas,
+ demos:baseSites.demos.map(base=>{
+  const sections=demoSections[base.id as SupportedDemo];
+  const cards=[...base.cards];
+  if('extra' in sections)cards.push(...sections.extra.map(([icon,title,description]):DemoCard=>[icon,title,description]));
+  return {
+   ...base,cards,processImage:base.aboutImage,closingImage:base.image,whyImage:base.image,
+   pillars:sections.pillars.map(([title,description])=>[title,description]),
+   whyTitle:sections.whyTitle,whyIntro:sections.whyIntro,
+   reasons:sections.reasons.map(([title,description])=>[title,description]),
+   clients:sampleClientNames,clientLogos:[],showClientMarquee:true,marqueeTitle:'EMPRESAS Y ALIADOS DE EJEMPLO',
+  };
+ }),
+};
+
+function pointList(value:unknown,fallback:DemoPoint[]):DemoPoint[]{
+ const incoming=Array.isArray(value)?value:[];
+ return fallback.map(([title,description],index)=>{
+  const entry=Array.isArray(incoming[index])?incoming[index]:[];
+  return [txt(entry[0],title,100),txt(entry[1],description,240)];
+ });
+}
+
 export function normalizeDemoSites(value:unknown):DemoSitesContent{
  const raw=record(value);
  const incoming=Array.isArray(raw.demos)?raw.demos.map(record):[];
@@ -269,8 +301,15 @@ export function normalizeDemoSites(value:unknown):DemoSitesContent{
    aboutTitle:txt(item.aboutTitle,base.aboutTitle,180),about:txt(item.about,base.about,700),
    sectionTitle:txt(item.sectionTitle,base.sectionTitle,120),sectionIntro:txt(item.sectionIntro,base.sectionIntro,300),
    processTitle:txt(item.processTitle,base.processTitle,120),steps:strings(item.steps,base.steps,3,150),
+   processImage:txt(item.processImage,base.processImage,1000),
+   pillars:pointList(item.pillars,base.pillars),reasons:pointList(item.reasons,base.reasons),
+   whyTitle:txt(item.whyTitle,base.whyTitle,120),whyIntro:txt(item.whyIntro,base.whyIntro,300),
+   whyImage:txt(item.whyImage,base.whyImage,1000),closingImage:txt(item.closingImage,base.closingImage,1000),
    closingTitle:txt(item.closingTitle,base.closingTitle,120),closingCopy:txt(item.closingCopy,base.closingCopy,300),
-   clients:strings(item.clients,base.clients,12,60),phone:txt(item.phone,base.phone,40),
+   clients:strings(Array.isArray(item.clients)&&!item.clients.length&&typeof item.showClientMarquee!=='boolean'?undefined:item.clients,base.clients,12,60),
+   clientLogos:strings(item.clientLogos,base.clientLogos,20,1200),
+   showClientMarquee:item.showClientMarquee!==false,marqueeTitle:txt(item.marqueeTitle,base.marqueeTitle,100),
+   phone:txt(item.phone,base.phone,40),
    whatsapp:txt(item.whatsapp,base.whatsapp,30),address:txt(item.address,base.address,180),email:txt(item.email,base.email,120),
   };
  });
