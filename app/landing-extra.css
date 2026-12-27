@@ -5,3 +5,73 @@
 .landing-extra-section img{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:12px}
 .demo-editor-preview .landing-extra-section{padding:25px 18px}
 @media(max-width:730px){.landing-extra-section.with-image{grid-template-columns:1fr}}
+/* Section settings are opt-in so the demo keeps its original styling. */
+[data-landing-type~="text-color"],[data-landing-type~="text-color"] :is(p,small,span,li,strong,b,a){color:var(--section-text-color)!important}
+[data-landing-type~="text-font"],[data-landing-type~="text-font"] :is(p,small,span,li,strong,b,a){font-family:var(--section-text-font)!important}
+[data-landing-type~="heading-color"] :is(h1,h2,h3,h4){
+ color:var(--section-heading-color)!important;
+ -webkit-text-fill-color:var(--section-heading-color)!important;
+}
+[data-landing-type~="heading-font"] :is(h1,h2,h3,h4){font-family:var(--section-heading-font)!important}
+:is(.accounting-copy,.accounting-pillars) [data-landing-type~="heading-color"] b,
+:is(.accounting-copy,.accounting-pillars)[data-landing-type~="heading-color"] article b{color:var(--section-heading-color)!important}
+:is(.accounting-copy,.accounting-pillars)[data-landing-type~="heading-font"] article b{font-family:var(--section-heading-font)!important}
+
+.landing-gallery{position:relative;width:100%;min-width:0;min-height:260px;overflow:hidden;isolation:isolate;background:#12233a;border-radius:inherit}
+.landing-gallery-slides{position:absolute;inset:0;overflow:hidden}
+.landing-gallery .landing-gallery-slides>img{
+ position:absolute;inset:0;z-index:0;width:100%;height:100%;min-height:0;max-height:none;
+ object-fit:cover;border-radius:0;opacity:0;clip-path:none;margin:0;transform:none;
+ transition:opacity .72s ease;
+}
+.landing-gallery .landing-gallery-slides>img.is-active{z-index:1;opacity:1}
+.landing-gallery[data-transition="slide"] .landing-gallery-slides>img.is-active{animation:landing-slide-in .72s cubic-bezier(.22,.8,.27,1) both}
+@keyframes landing-slide-in{from{opacity:0;transform:translateX(calc(18% * var(--gallery-direction,1)))}to{opacity:1;transform:translateX(0)}}
+.landing-gallery-controls{
+ position:absolute;z-index:3;bottom:14px;right:14px;display:flex;align-items:center;gap:5px;max-width:calc(100% - 28px);
+ border:1px solid #ffffff50;border-radius:999px;padding:4px;background:#071426df;color:white;
+}
+.landing-gallery-controls button{border:0;background:transparent;color:white;cursor:pointer;padding:0;width:28px;height:28px;font:inherit;font-size:17px;line-height:1}
+.landing-gallery-dots{display:flex;align-items:center}
+.landing-gallery-dots button{width:17px;font-size:0;display:grid;place-items:center}
+.landing-gallery-dots button::before{content:'';width:7px;height:7px;border-radius:50%;background:#ffffff70}
+.landing-gallery-dots button[aria-pressed=true]::before{background:white}
+.landing-gallery-controls button:focus-visible{outline:2px solid white;outline-offset:-1px;border-radius:50%}
+:is(.accounting-hero,.accounting-cta,.business-hero,.business-closing):has(>.landing-gallery-background){position:relative;isolation:isolate}
+:is(.accounting-hero,.accounting-cta,.business-hero,.business-closing):has(>.landing-gallery-background)>.landing-gallery-background{
+ position:absolute;inset:0;width:100%;height:100%;min-height:0;max-width:none;z-index:auto;background:transparent;
+}
+.landing-gallery-background .landing-gallery-slides::after{content:'';position:absolute;inset:0;z-index:2;background-image:var(--gallery-overlay)}
+:is(.accounting-hero,.accounting-cta,.business-hero,.business-closing):has(>.landing-gallery-background)>:not(.landing-gallery-background){position:relative;z-index:1}
+.accounting-hero:has(>.landing-gallery-background)>.accounting-pillars{position:absolute}
+:is(.accounting-hero,.business-hero):has(>.landing-gallery-background) .landing-gallery-controls{bottom:auto;top:90px}
+.accounting-hero:has(>.landing-gallery-background) .landing-gallery-controls{top:110px}
+.business-hero:has(>.landing-gallery-background)::before,.business-closing:has(>.landing-gallery-background)::before{content:none}
+.accounting-split>.landing-gallery{min-height:530px}
+.accounting-why>.landing-gallery{min-height:580px}
+.business-about>.landing-gallery,.business-process>.landing-gallery,.business-benefits>.landing-gallery{aspect-ratio:4/3;max-height:430px;border-radius:15px}
+.business-hero>.business-hero-gallery:not(.landing-gallery-background){min-height:360px}
+.portfolio-odontologia .business-hero>.business-hero-gallery:not(.landing-gallery-background){min-height:0;aspect-ratio:4/3;border-radius:22px}
+.landing-extra-section .landing-gallery{aspect-ratio:16/9;border-radius:15px}
+.landing-extra-gallery,.landing-extra-icons{display:grid;grid-template-columns:1fr;gap:clamp(16px,3vw,34px)}
+.landing-extra-gallery>.landing-extra-copy,.landing-extra-icons>.landing-extra-copy{text-align:center;margin-inline:auto}
+:is(.landing-extra-gallery,.landing-extra-icons)>.landing-extra-copy p{margin-inline:auto}
+.landing-extra-gallery>.landing-gallery,.landing-extra-icon-grid{width:min(100%,1120px);margin-inline:auto}
+.landing-extra-icon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+.landing-extra-icon-grid article{display:grid;align-content:start;gap:8px;padding:20px;border-radius:14px;border:1px solid #ffffff38;background:#0a193c7a}
+.landing-extra-icon-grid i{display:grid;place-items:center;width:42px;height:42px;border-radius:9px;background:#ffffff24;color:inherit}
+.landing-extra-icon-grid svg{width:24px;height:24px}
+.landing-extra-icon-grid :is(h3,p){margin:0}
+@media(max-width:980px){
+ .accounting-split>.landing-gallery,.accounting-why>.landing-gallery{min-height:430px;max-height:520px}
+ .about-block>.landing-gallery{grid-row:1}
+}
+@media(max-width:720px){
+ .business-hero>.business-hero-gallery:not(.landing-gallery-background){min-height:0;aspect-ratio:16/10}
+ .accounting-split>.landing-gallery,.accounting-why>.landing-gallery{min-height:330px}
+ .landing-extra-section .landing-gallery{min-height:200px}
+}
+@media(prefers-reduced-motion:reduce){
+ .landing-gallery .landing-gallery-slides>img{transition:none}
+ .landing-gallery[data-transition="slide"] .landing-gallery-slides>img.is-active{animation:none}
+}

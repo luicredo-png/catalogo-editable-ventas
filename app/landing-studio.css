@@ -1,0 +1,119 @@
+.landing-studio:is(.landing-sector-editor,.demo-editor-layout){
+ display:grid;
+ grid-template-columns:minmax(160px,195px) minmax(300px,1fr) minmax(320px,43vw);
+ background:#f1f5fa;
+}
+.landing-studio>.landing-studio-form{min-width:0;padding:0 clamp(14px,2vw,30px) 180px;color:#182c46}
+.landing-studio-form>header{
+ position:sticky;top:0;z-index:5;
+ min-height:74px;margin:0 0 18px;padding:10px 0;
+ border-bottom:1px solid #dbe5f0;background:#f1f5fa;
+ display:flex;align-items:center;justify-content:space-between;
+}
+.landing-studio-form>header h1{font-size:clamp(19px,2vw,28px);letter-spacing:-.035em}
+.landing-studio-form>header button{white-space:nowrap}
+.landing-studio-form [data-editor-sector]{scroll-margin-top:90px}
+.landing-studio-form :is(.landing-editor-card,.landing-studio-card){
+ border:1px solid #dce6f1;border-radius:15px;background:#fff;
+ box-shadow:0 3px 12px #162d4810;
+}
+.landing-studio-form :is(.landing-editor-card,.landing-studio-card)>h2{margin:0 0 16px;font-size:22px}
+.landing-studio-form input[type=file]{max-width:100%}
+.landing-studio-form .landing-background-settings{margin:12px 0 18px;background:#f8fafd}
+.landing-studio .landing-studio-sectors button{border-radius:8px}
+.landing-studio .landing-studio-sectors button[aria-pressed=true]{border-color:#68a7ff;background:#164b88;color:white}
+.landing-studio .landing-studio-sectors .landing-extra-menu>button:last-of-type{border-color:#729ccf;color:#fff}
+.landing-preview-open{display:none}
+
+.landing-studio>.landing-real-preview{
+ position:sticky;top:0;inset-inline:auto;
+ width:auto;min-width:0;height:100dvh;max-height:none;align-self:start;
+ overflow:auto;background:#e5ebf4;border-left:1px solid #cbd7e5;color:#1a304a;
+}
+.landing-real-preview>header{
+ position:sticky;top:0;z-index:2;display:grid;gap:12px;padding:14px 16px;
+ border-bottom:1px solid #cbd7e5;background:#f8faff;
+}
+.landing-real-preview>header>div,.landing-preview-toolbar>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.landing-real-preview>header a{font-size:13px;font-weight:700;color:#174c85}
+.landing-real-preview button,.landing-preview-open{
+ padding:7px 11px;border:1px solid #b8c9de;border-radius:8px;background:white;color:#223a58;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+}
+.landing-real-preview button[aria-pressed=true]{border-color:#1c5494;background:#e1edff;color:#123c70}
+.landing-real-preview-stage{display:grid;justify-items:center;margin:14px;min-width:0}
+.landing-real-preview-frame{position:relative;border-radius:8px;overflow:hidden;box-shadow:0 7px 24px #1b365425;background:white}
+.landing-real-preview-frame iframe{display:block;position:absolute;inset:0;transform-origin:top left;border:0}
+.landing-studio>.landing-real-preview.is-expanded{
+ position:fixed;inset:0 0 0 auto;z-index:100;width:min(1200px,90vw);height:100dvh;max-height:none;
+ box-shadow:-16px 0 60px #152c5066;
+}
+.landing-studio>.landing-real-preview.is-expanded .landing-real-preview-stage{margin-inline:auto;width:calc(100% - 28px);max-width:min(1160px,calc((100dvh - 135px)*1.6))}
+
+.landing-design-controls,.landing-gallery-editor{
+ width:100%;min-width:0;margin:14px 0 0;padding:12px;
+ border:1px solid #d6e2f0;border-radius:10px;background:#f7faff;
+}
+.landing-design-controls summary,.landing-icon-card-editor summary{cursor:pointer;font-size:14px;font-weight:750}
+.landing-design-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}
+.landing-studio-form :is(.landing-design-fields,.landing-gallery-editor,.landing-extra-editor) select{
+ width:100%;min-height:36px;padding:6px;border:1px solid #bacadb;border-radius:8px;background:white;color:#172f4f;font:inherit
+}
+.landing-gallery-editor{display:grid;gap:10px}
+.landing-gallery-editor legend,.landing-icon-card-editor legend{font-size:14px;font-weight:750;padding:0 5px}
+.landing-gallery-editor small{color:#435b76}
+.landing-gallery-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:9px;margin:0;padding:0;list-style:none}
+.landing-gallery-files li{min-width:0;overflow:hidden;border:1px solid #c8d5e7;border-radius:8px;background:white}
+.landing-gallery-files img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.landing-gallery-files li>div{display:flex;justify-content:space-evenly;padding:4px 0}
+.landing-gallery-files button,.landing-quiet-button{padding:4px 7px;border:1px solid #c2d4e8;border-radius:6px;background:white;color:#174b84;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.landing-quiet-button{padding:7px 9px;margin-top:5px}
+.landing-gallery-files button:disabled{opacity:.4}
+.landing-icon-cards{display:grid;gap:12px;justify-items:start}
+.landing-icon-card-editor{width:100%;min-width:0;display:grid;gap:10px;border:1px solid #d6e2f0;border-radius:9px;padding:12px}
+.landing-icon-card-editor summary svg{width:17px;height:17px;vertical-align:middle}
+.landing-icon-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(73px,1fr));gap:5px;margin-top:10px}
+.landing-icon-options button{display:grid;justify-items:center;gap:4px;padding:5px;border:1px solid #d6e2f0;border-radius:6px;background:white;color:#26466d;font:inherit;font-size:11px;cursor:pointer}
+.landing-icon-options button[aria-pressed=true]{border-color:#306eb9;background:#e4efff;color:#163d71}
+.landing-icon-options svg{width:23px;height:23px}
+dialog.landing-section-dialog{
+ box-sizing:border-box;width:min(640px,calc(100vw - 28px));max-height:90dvh;padding:18px;
+ border:1px solid #d4e0ee;border-radius:16px;background:#f8fbff;color:#182c46;box-shadow:0 22px 72px #07163070;
+}
+.landing-section-dialog::backdrop{background:#0b1d36a6}
+.landing-section-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.landing-section-dialog h2{margin:0;font-size:21px}
+.landing-studio nav dialog.landing-section-dialog>header button{border:1px solid #cad9ea;background:white;color:#1e3d60;padding:5px 11px}
+.landing-template-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.landing-studio nav dialog.landing-section-dialog .landing-template-options button{
+ display:grid;align-content:start;gap:8px;min-width:0;border:1px solid #c7d9ed;background:white;color:#173e69;padding:13px;
+}
+.landing-studio nav dialog.landing-section-dialog .landing-template-options button:hover{border-color:#286cbb;background:#eaf3ff}
+.landing-template-options svg{width:25px;height:25px}
+.landing-template-options span{color:#425b76;font-size:13px;line-height:1.35}
+
+@media(max-width:980px){
+ .landing-studio:is(.landing-sector-editor,.demo-editor-layout){display:block}
+ .landing-studio.landing-sector-editor>aside:first-child,.landing-studio>.demo-editor-menu{
+  position:sticky;top:0;z-index:6;display:grid;grid-template-columns:auto minmax(155px,1fr);
+  align-items:center;gap:7px;height:auto;max-height:none;padding:7px 12px;overflow:visible;
+ }
+ .landing-studio>aside:first-child>.accounting-brand img{width:90px;height:32px;object-fit:contain}
+ .landing-studio>aside:first-child>a:last-child{display:none}
+ .landing-studio>aside:first-child .landing-demo-picker{margin:0;gap:2px}
+ .landing-studio>aside:first-child .landing-demo-picker span{font-size:11px}
+ .landing-studio>aside:first-child .landing-demo-picker select{padding:4px 6px;font-size:13px}
+ .landing-studio>aside:first-child .landing-studio-sectors{
+  grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px;white-space:nowrap;
+ }
+ .landing-studio>aside:first-child .landing-studio-sectors .landing-extra-menu{display:flex;margin:0;padding:0;border:0}
+ .landing-studio .landing-studio-sectors button{flex:none;padding:6px 8px;font-size:12px}
+ .landing-studio-form>header{top:105px;min-height:52px;margin-bottom:10px;padding:7px 0}
+ .landing-studio-form [data-editor-sector]{scroll-margin-top:166px}
+ .landing-studio>.landing-real-preview{display:none}
+ .landing-studio>.landing-real-preview.is-expanded{display:block;width:100%;inset:0;z-index:100}
+ .landing-preview-open{display:inline-block;margin-bottom:12px}
+}
+@media(max-width:540px){
+ .landing-template-options{grid-template-columns:1fr}
+ .landing-studio-form>header button{padding:0 9px;min-height:35px;font-size:12px}
+}

@@ -1,11 +1,13 @@
 'use client';
 
 import {useEffect,useRef,type CSSProperties} from 'react';
-import {sectorBackgroundStyle,type ExtraLandingSection} from '@/lib/landing-backgrounds';
+import {Icon} from './landing-icons';
+import {LandingGallery} from './landing-gallery';
+import {landingTextProps,sectorBackgroundStyle,type ExtraLandingSection} from '@/lib/landing-backgrounds';
 import './landing-extra.css';
 
-export function useLandingReveal(textSelector:string,imageSelector:string,preview=false,extraCount=0){
- const rootRef=useRef<HTMLElement>(null);
+export function useLandingReveal<T extends HTMLElement=HTMLElement>(textSelector:string,imageSelector:string,preview=false,extraCount=0){
+ const rootRef=useRef<T>(null);
  useEffect(()=>{
   const root=rootRef.current;
   if(!root||preview||!('IntersectionObserver' in window))return;
@@ -43,16 +45,16 @@ export function useLandingReveal(textSelector:string,imageSelector:string,previe
  return rootRef;
 }
 
-export function ClientMarquee({logos,names=[],preview=false,title='EMPRESAS QUE CONFÍAN EN NOSOTROS',style}:{
- logos:string[];names?:string[];preview?:boolean;title?:string;style?:CSSProperties;
+export function ClientMarquee({logos,names=[],preview=false,title='EMPRESAS QUE CONFÍAN EN NOSOTROS',appearance}:{
+ logos:string[];names?:string[];preview?:boolean;title?:string;appearance?:{style?:CSSProperties};
 }){
  const items=[
   ...logos.filter(Boolean).map((src,index)=>({src,label:`Logo de cliente ${index+1}`})),
   ...names.filter(name=>name.trim()).map(label=>({src:'',label})),
  ];
- if(!items.length)return preview?<section className="client-marquee client-marquee-empty" style={style}><p>{title}</p><div><b>La marquesina aparecerá aquí</b><span>Agrega logos desde la sección «Marquesina».</span></div></section>:null;
+ if(!items.length)return preview?<section className="client-marquee client-marquee-empty" {...appearance}><p>{title}</p><div><b>La marquesina aparecerá aquí</b><span>Agrega logos desde la sección «Marquesina».</span></div></section>:null;
  const repeated=Array.from({length:Math.max(6,items.length)},(_,index)=>items[index%items.length]);
- return <section className="client-marquee" aria-label={title} style={style}>
+ return <section className="client-marquee" aria-label={title} {...appearance}>
   <p>{title}</p>
   <div className="client-marquee-track">
    {[0,1].map(copy=><div key={copy} aria-hidden={copy===1}>
@@ -65,10 +67,17 @@ export function ClientMarquee({logos,names=[],preview=false,title='EMPRESAS QUE 
 }
 
 export function ExtraLandingSections({sections,preview=false}:{sections:ExtraLandingSection[];preview?:boolean}){
- return <>{sections.map(({id,title,text,image,background})=>(preview||title.trim()||text.trim()||image)&&
-  <section id={id} className={`landing-extra-section${image?' with-image':''}`} key={id} style={sectorBackgroundStyle(background)}>
-   <div>{(title||preview)&&<h2>{title||'Nueva sección'}</h2>}{text&&<p>{text}</p>}</div>
-   {image&&<img src={image} alt="" loading="lazy"/>}
-  </section>
- )}</>;
+ return <>{sections.map(({id,title,text,image,background,kind='split',gallery,cards=[],textStyle})=>{
+  const photos=kind!=='icons'&&(gallery?.images.length||(kind==='split'&&image));
+  if(!preview&&!title.trim()&&!text.trim()&&!photos&&!(kind==='icons'&&cards.length))return null;
+  const type=landingTextProps(textStyle);
+  return <section id={id} className={'landing-extra-section landing-extra-'+kind+(kind==='split'&&photos?' with-image':'')} key={id}
+   {...type} style={{...sectorBackgroundStyle(background),...type.style} as CSSProperties}>
+   {(title||text||preview)&&<div className="landing-extra-copy">{(title||preview)&&<h2>{title||'Nueva sección'}</h2>}{text&&<p>{text}</p>}</div>}
+   {photos? <LandingGallery gallery={gallery} original={kind==='split'?image:undefined}/>:null}
+   {kind==='icons'&&cards.length>0&&<div className="landing-extra-icon-grid">
+    {cards.map((card,index)=><article key={index}><i><Icon name={card.icon}/></i>{card.title&&<h3>{card.title}</h3>}{card.text&&<p>{card.text}</p>}</article>)}
+   </div>}
+  </section>;
+ })}</>;
 }

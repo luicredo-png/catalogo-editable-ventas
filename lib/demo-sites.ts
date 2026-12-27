@@ -1,4 +1,4 @@
-import {normalizeLandingBackgrounds,normalizeExtraLandingSections,type ExtraLandingSection,type LandingBackgrounds} from './landing-backgrounds';
+import {normalizeLandingBackgrounds,normalizeLandingGalleries,normalizeLandingTextStyles,type LandingGalleries,type LandingTextStyles,normalizeExtraLandingSections,type ExtraLandingSection,type LandingBackgrounds} from './landing-backgrounds';
 import {normalizeCatalogUrl} from './accounting-landing';
 import {demoSections} from './demo-sections';
 
@@ -9,7 +9,7 @@ type SupportedDemo = keyof typeof demoSections;
 export type DemoSite = {
  id: string; label: string; brand: string; brandLine: string; tag: string;
  title: string; copy: string; cta: string; contactCta: string; actionLabel: string;
- catalogUrl: string; showCatalogButton: boolean; backgrounds: LandingBackgrounds; extraSections: ExtraLandingSection[];
+ catalogUrl: string; showCatalogButton: boolean; backgrounds: LandingBackgrounds; extraSections:ExtraLandingSection[];textStyles:LandingTextStyles;galleries:LandingGalleries;
  image: string; aboutImage: string; accent: string; dark: string;
  aboutTitle: string; about: string; sectionTitle: string; sectionIntro: string;
  processTitle: string; steps: string[]; processImage: string;
@@ -24,7 +24,7 @@ export const accountingDemoId = 'contable';
 export const accountingDemoLabel = 'Estudio contable';
 
 const photo = (id: string, width: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=82`;
-const contact = {phone:'(+51) 999 999 999', whatsapp:'51999999999', address:'Lima, Perú', email:'',catalogUrl:'',showCatalogButton:false,backgrounds:{},extraSections:[]};
+const contact = {phone:'(+51) 999 999 999', whatsapp:'51999999999', address:'Lima, Perú', email:'',catalogUrl:'',showCatalogButton:false,backgrounds:{},extraSections:[],textStyles:{},galleries:{}};
 
 const sampleClientNames = ['ESTUDIO NORTE','GRUPO ANDES','PROYECTO SUR','EQUIPO PACÍFICO','COMUNIDAD LIMA'];
 type BaseDemo = Omit<DemoSite,'pillars'|'whyTitle'|'whyIntro'|'whyImage'|'reasons'|'processImage'|'closingImage'|'clientLogos'|'showClientMarquee'|'marqueeTitle'>;
@@ -296,7 +296,7 @@ export function normalizeDemoSites(value:unknown):DemoSitesContent{
    ...base,cards,brand:txt(item.brand,base.brand,80),brandLine:txt(item.brandLine,base.brandLine,100),
    tag:txt(item.tag,base.tag,120),title:txt(item.title,base.title,200),copy:txt(item.copy,base.copy,600),
    cta:txt(item.cta,base.cta,60),contactCta:txt(item.contactCta,base.contactCta,60),
-   extraSections:normalizeExtraLandingSections(item.extraSections),backgrounds:normalizeLandingBackgrounds(item.backgrounds),catalogUrl:normalizeCatalogUrl(item.catalogUrl),showCatalogButton:item.showCatalogButton===true,
+   extraSections:normalizeExtraLandingSections(item.extraSections),textStyles:normalizeLandingTextStyles(item.textStyles),galleries:normalizeLandingGalleries(item.galleries),backgrounds:normalizeLandingBackgrounds(item.backgrounds),catalogUrl:normalizeCatalogUrl(item.catalogUrl),showCatalogButton:item.showCatalogButton===true,
    actionLabel:txt(item.actionLabel,base.actionLabel,60),image:txt(item.image,base.image,1000),
    aboutImage:txt(item.aboutImage,base.aboutImage,1000),accent:color(item.accent,base.accent),dark:color(item.dark,base.dark),
    aboutTitle:txt(item.aboutTitle,base.aboutTitle,180),about:txt(item.about,base.about,700),
