@@ -13,7 +13,7 @@ export async function middleware(request: NextRequest) {
   if (pathname === '/api/auth/login' || pathname === '/api/auth/logout') return NextResponse.next();
   // Only catalog and media reads are anonymous. New APIs are private by default.
   const publicRead = ['GET','HEAD'].includes(request.method) &&
-    (pathname === '/api/catalog' || pathname === '/api/accounting-landing' || pathname === '/api/demo-sites' || pathname.startsWith('/api/media/'));
+    (pathname === '/api/catalog' || pathname === '/api/accounting-landing' || pathname === '/api/demo-sites' || pathname === '/api/demo-sites/accounting' || pathname.startsWith('/api/media/'));
   // /admin is a static client shell. Its data and every mutation remain protected
   // by /api/me and the private API middleware. Avoiding a D1 lookup while serving
   // the shell keeps the Worker below the 10 ms CPU limit.
@@ -21,6 +21,7 @@ export async function middleware(request: NextRequest) {
   const privateRoute = (pathname.startsWith('/api/') && !publicRead && !selfAuthorizedApi) ||
     pathname === '/inventario' || pathname.startsWith('/inventario/') ||
     pathname === '/estudio-contable/admin' || pathname.startsWith('/estudio-contable/admin/') ||
+    pathname === '/demo-sitios/admin' || pathname.startsWith('/demo-sitios/admin/') ||
     (creator && pathname === '/') || siteAdminRoot;
   if (!privateRoute) {
     const response = siteRoot&&pathname==='/'?NextResponse.rewrite(new URL('/sitios-web',request.url)):siteTenant==='demo'&&pathname==='/'?NextResponse.rewrite(new URL('/demo-sitios',request.url)):siteTenant&&!siteCatalogTenant&&pathname==='/'?NextResponse.rewrite(new URL('/estudio-contable',request.url)):NextResponse.next();

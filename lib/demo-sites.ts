@@ -1,14 +1,283 @@
-export type DemoCard=[string,string,string];
-export type DemoSite={id:string;label:string;brand:string;brandLine:string;tag:string;title:string;copy:string;cta:string;image:string;aboutImage:string;accent:string;dark:string;aboutTitle:string;about:string;cards:DemoCard[];clients:string[];phone:string;whatsapp:string;address:string;email:string};
-export type DemoSitesContent={demos:DemoSite[];legalAreas:[string,string][]};
+import {normalizeCatalogUrl} from './accounting-landing';
 
-export const defaultDemoSites:DemoSitesContent={demos:[
- {id:'abogados',label:'Abogados',brand:'LEXA',brandLine:'ABOGADOS & CONSULTORES',tag:'ESTUDIO JURÍDICO ESPECIALIZADO',title:'El mejor equipo legal a tu disposición.',copy:'Una firma con alta especialización en derecho penal, corporativo, societario, financiero, empresarial, arbitral, tributario, civil y constitucional.',cta:'VER ÁREAS',image:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1800&q=82',aboutImage:'https://images.unsplash.com/photo-1521791055366-0d553872125f?auto=format&fit=crop&w=1200&q=82',accent:'#e9511d',dark:'#01446e',aboutTitle:'Una firma legal comprometida con cada caso.',about:'Brindamos servicios jurídicos a personas y empresas de los sectores privado y público. Más de dos décadas de experiencia profesional y académica respaldan nuestro trabajo.',cards:[['⚖','Derecho empresarial','Contratos, sociedades y prevención legal.'],['§','Defensa especializada','Estrategia sólida para cada caso.'],['✓','Consulta confidencial','Atención directa y absoluta reserva.']],clients:['LEGAL 500','LEADERS LEAGUE','CHAMBERS','CORPORATE INTL.','LATIN LAWYER'],phone:'(+51) 999 999 999',whatsapp:'51999999999',address:'Av. Principal 123 · Lima, Perú',email:'contacto@lexa.pe'},
- {id:'odontologia',label:'Odontología',brand:'ALBA',brandLine:'CLÍNICA DENTAL',tag:'SONRISAS QUE INSPIRAN CONFIANZA',title:'Tu mejor sonrisa empieza hoy.',copy:'Odontología integral con tecnología moderna, especialistas y citas rápidas por WhatsApp.',cta:'RESERVAR MI CITA',image:'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1800&q=82',aboutImage:'https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=1200&q=82',accent:'#37c7d6',dark:'#062a34',aboutTitle:'Cuidamos tu sonrisa con precisión y calidez.',about:'Un equipo especializado, diagnóstico digital y tratamientos personalizados para que vuelvas a sonreír con tranquilidad.',cards:[['✦','Diseño de sonrisa','Tratamientos personalizados y naturales.'],['◉','Implantes dentales','Recupera función, seguridad y bienestar.'],['♡','Odontología familiar','Cuidado amable para todas las edades.']],clients:['DENTA LAB','ORALTECH','MEDIDENT','SONRÍE PERÚ','CLÍNICA ALBA'],phone:'(+51) 999 999 999',whatsapp:'51999999999',address:'Av. Principal 123 · Lima, Perú',email:'citas@alba.pe'},
- {id:'inmobiliaria',label:'Inmobiliarias',brand:'NÓRDICA',brandLine:'DESARROLLO INMOBILIARIO',tag:'INVIERTE EN TU PRÓXIMO CAPÍTULO',title:'Espacios para vivir y crecer.',copy:'Proyectos, lotes y departamentos seleccionados para ayudarte a tomar una gran decisión.',cta:'VER PROPIEDADES',image:'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1800&q=82',aboutImage:'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=82',accent:'#d7b878',dark:'#15211d',aboutTitle:'Encontramos el lugar que imaginas.',about:'Seleccionamos proyectos con ubicación, proyección y respaldo. Te acompañamos desde la primera visita hasta la entrega.',cards:[['⌂','Departamentos','Ubicaciones estratégicas y acabados premium.'],['◇','Lotes','Invierte hoy en zonas de alto crecimiento.'],['↗','Asesoría inmobiliaria','Acompañamiento desde la visita hasta la firma.']],clients:['URBANIA','VÉRTICE','HÁBITAT','LIMA NORTE','CAPITAL HOME'],phone:'(+51) 999 999 999',whatsapp:'51999999999',address:'Av. Principal 123 · Lima, Perú',email:'ventas@nordica.pe'},
- {id:'academias',label:'Academias y colegios',brand:'AVANZA',brandLine:'COLEGIO & ACADEMIA',tag:'EDUCACIÓN QUE ABRE CAMINOS',title:'El futuro comienza aprendiendo.',copy:'Una comunidad educativa cercana, innovadora y preparada para desarrollar todo el potencial de cada estudiante.',cta:'INFORMES Y MATRÍCULAS',image:'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1800&q=82',aboutImage:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=82',accent:'#ffcc4d',dark:'#10254b',aboutTitle:'Formamos personas listas para transformar el mundo.',about:'Combinamos excelencia académica, valores y acompañamiento personalizado en un entorno donde cada estudiante puede crecer.',cards:[['★','Metodología moderna','Aprendizaje activo y acompañamiento constante.'],['◎','Docentes preparados','Experiencia, vocación y formación continua.'],['→','Matrículas abiertas','Conoce vacantes, horarios y modalidades.']],clients:['CAMBRIDGE','EDUCA LAB','LECTURA VIVA','STEM PERÚ','DEPORTE ESCOLAR'],phone:'(+51) 999 999 999',whatsapp:'51999999999',address:'Av. Principal 123 · Lima, Perú',email:'informes@avanza.pe'},
- {id:'contable',label:'Estudio contable',brand:'NEXO',brandLine:'ESTUDIO CONTABLE',tag:'DECISIONES CON INFORMACIÓN CLARA',title:'Convierte tus números en crecimiento.',copy:'Contabilidad, tributación y asesoría empresarial para negocios que quieren avanzar con seguridad.',cta:'AGENDAR ASESORÍA',image:'https://images.unsplash.com/photo-1556761175-4b46a572b786?auto=format&fit=crop&w=1800&q=82',aboutImage:'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=82',accent:'#ef233c',dark:'#090d17',aboutTitle:'Claridad contable para decisiones sólidas.',about:'Ordenamos tu información, reducimos riesgos y convertimos los números en una herramienta para dirigir mejor tu empresa.',cards:[['▥','Outsourcing contable','Control y reportes siempre actualizados.'],['↗','Planeamiento financiero','Decisiones basadas en información real.'],['✓','Asesoría tributaria','Cumplimiento y prevención de contingencias.']],clients:['GRUPO CRECE','FINANZA PRO','EMPRESA 360','NORTE SAC','INNOVA PYME'],phone:'(+51) 999 999 999',whatsapp:'51999999999',address:'Av. Principal 123 · Lima, Perú',email:'contacto@nexo.pe'}
-],legalAreas:[['Defensa Penal Estratégica','Representación técnica y rigurosa en procesos penales complejos.'],['Administración Pública','Defensa especializada en investigaciones y procesos vinculados a la función pública.'],['Penal Tributario y Financiero','Prevención y defensa frente a contingencias tributarias, financieras y patrimoniales.'],['White Collar Crime','Asesoría preventiva, investigación interna y auditoría forense para empresas.'],['Criminal Compliance','Programas de cumplimiento y modelos de prevención adaptados a cada organización.'],['Derecho Informático','Protección de datos, evidencia digital, ciberdelitos y respuesta ante incidentes.']]};
+export type DemoCard = [string, string, string];
 
-const txt=(value:unknown,fallback:string,max=800)=>typeof value==='string'?value.slice(0,max):fallback;
-export function normalizeDemoSites(value:unknown):DemoSitesContent{const raw=value&&typeof value==='object'?value as Record<string,unknown>:{},incoming=Array.isArray(raw.demos)?raw.demos:[];const demos=defaultDemoSites.demos.map((base,index)=>{const item=incoming[index]&&typeof incoming[index]==='object'?incoming[index] as Record<string,unknown>:{};const cards=Array.isArray(item.cards)?base.cards.map((card,i)=>{const next=Array.isArray(item.cards)&&Array.isArray(item.cards[i])?item.cards[i] as unknown[]:[];return[txt(next[0],card[0],10),txt(next[1],card[1],100),txt(next[2],card[2],260)] as DemoCard}):base.cards;return{...base,brand:txt(item.brand,base.brand,80),brandLine:txt(item.brandLine,base.brandLine,100),tag:txt(item.tag,base.tag,120),title:txt(item.title,base.title,200),copy:txt(item.copy,base.copy,600),cta:txt(item.cta,base.cta,60),image:txt(item.image,base.image,1000),aboutImage:txt(item.aboutImage,base.aboutImage,1000),accent:/^#[0-9a-f]{6}$/i.test(String(item.accent))?String(item.accent):base.accent,dark:/^#[0-9a-f]{6}$/i.test(String(item.dark))?String(item.dark):base.dark,aboutTitle:txt(item.aboutTitle,base.aboutTitle,180),about:txt(item.about,base.about,700),cards,clients:Array.isArray(item.clients)?item.clients.filter((x):x is string=>typeof x==='string').slice(0,12).map(x=>x.slice(0,60)):base.clients,phone:txt(item.phone,base.phone,40),whatsapp:txt(item.whatsapp,base.whatsapp,30),address:txt(item.address,base.address,180),email:txt(item.email,base.email,120)}});const incomingAreas=Array.isArray(raw.legalAreas)?raw.legalAreas:[];const legalAreas=defaultDemoSites.legalAreas.map((area,index)=>{const next=Array.isArray(incomingAreas[index])?incomingAreas[index] as unknown[]:[];return[txt(next[0],area[0],120),txt(next[1],area[1],320)] as [string,string]});return{demos,legalAreas}}
+export type DemoSite = {
+ id: string; label: string; brand: string; brandLine: string; tag: string;
+ title: string; copy: string; cta: string; contactCta: string; actionLabel: string;
+ catalogUrl: string; showCatalogButton: boolean;
+ image: string; aboutImage: string; accent: string; dark: string;
+ aboutTitle: string; about: string; sectionTitle: string; sectionIntro: string;
+ processTitle: string; steps: string[]; closingTitle: string; closingCopy: string;
+ cards: DemoCard[]; clients: string[]; phone: string; whatsapp: string; address: string; email: string;
+};
+
+export type DemoSitesContent = { demos: DemoSite[]; legalAreas: [string,string][] };
+export const accountingDemoId = 'contable';
+export const accountingDemoLabel = 'Estudio contable';
+
+const photo = (id: string, width: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=82`;
+const contact = {phone:'(+51) 999 999 999', whatsapp:'51999999999', address:'Lima, Perú', email:'',catalogUrl:'',showCatalogButton:false};
+
+export const defaultDemoSites: DemoSitesContent = {
+ demos: [
+  {...contact, ...{
+    "id": "abogados",
+    "label": "Abogados",
+    "brand": "LEXA",
+    "brandLine": "ESTUDIO JURÍDICO",
+    "tag": "ASESORÍA LEGAL EN LIMA",
+    "title": "Decisiones legales con un rumbo claro",
+    "copy": "Asesoramos a empresas y personas en contratos, cumplimiento y resolución de controversias. Cuéntanos tu caso para coordinar una primera reunión.",
+    "cta": "Ver áreas de práctica",
+    "contactCta": "Coordinar una consulta",
+    "actionLabel": "Consultar por esta área",
+    "accent": "#e7bf7a",
+    "dark": "#132a3b",
+    "aboutTitle": "Entendemos el caso antes de plantear una estrategia",
+    "about": "En la primera reunión revisamos los antecedentes, los documentos disponibles y los plazos. A partir de esa información definimos el alcance de la asesoría contigo.",
+    "sectionTitle": "Áreas de práctica",
+    "sectionIntro": "Encuentra el área que corresponde a tu consulta.",
+    "processTitle": "Así atendemos tu consulta",
+    "steps": [
+      "Cuéntanos el motivo de tu consulta",
+      "Revisamos antecedentes y plazos",
+      "Coordinamos la asesoría y próximos pasos"
+    ],
+    "closingTitle": "Conversemos sobre tu caso",
+    "closingCopy": "Indícanos el tema de tu consulta y el mejor horario para contactarte.",
+    "clients": [],
+    "cards": [
+      [
+        "⚖",
+        "Derecho corporativo",
+        "Contratos, constitución de empresas y acuerdos entre socios."
+      ],
+      [
+        "§",
+        "Resolución de controversias",
+        "Evaluación de alternativas para conflictos civiles y comerciales."
+      ],
+      [
+        "✓",
+        "Cumplimiento",
+        "Revisión de riesgos legales, procesos internos y obligaciones."
+      ],
+      [
+        "↗",
+        "Derecho laboral",
+        "Asesoría en relaciones de trabajo y prevención de conflictos."
+      ],
+      [
+        "◇",
+        "Derecho tributario",
+        "Acompañamiento frente a consultas y procedimientos tributarios."
+      ],
+      [
+        "▤",
+        "Bienes e inmuebles",
+        "Revisión de documentos para compraventas, alquileres y trámites registrales."
+      ]
+    ]
+  }, image:photo('1450101499163-c8848c66ca85',1800), aboutImage:photo('1521791055366-0d553872125f',1200)},
+  {...contact, ...{
+    "id": "odontologia",
+    "label": "Odontología",
+    "brand": "ALBA",
+    "brandLine": "CLÍNICA DENTAL",
+    "tag": "ATENCIÓN DENTAL EN LIMA",
+    "title": "Cuida tu sonrisa, paso a paso",
+    "copy": "Reserva una evaluación dental. Te explicamos las opciones, el tiempo estimado y el presupuesto antes de iniciar tu tratamiento.",
+    "cta": "Ver especialidades",
+    "contactCta": "Reservar una cita",
+    "actionLabel": "Consultar por este tratamiento",
+    "accent": "#8de7d9",
+    "dark": "#103c41",
+    "aboutTitle": "Tu primera cita empieza con una evaluación",
+    "about": "Revisamos tu salud bucal, conversamos sobre lo que te preocupa y te explicamos el plan. Puedes consultar por controles, atención infantil y horarios disponibles.",
+    "sectionTitle": "Especialidades dentales",
+    "sectionIntro": "Elige un motivo de consulta para coordinar tu evaluación.",
+    "processTitle": "De la primera cita al seguimiento",
+    "steps": [
+      "Elige el motivo de consulta",
+      "Coordina día y hora por WhatsApp",
+      "Recibe tu evaluación y plan de atención"
+    ],
+    "closingTitle": "Reserva una evaluación dental",
+    "closingCopy": "Indica el tratamiento que te interesa y tu disponibilidad para que podamos coordinar la cita.",
+    "clients": [],
+    "cards": [
+      [
+        "✦",
+        "Limpieza y prevención",
+        "Evaluación y orientación para el cuidado diario de dientes y encías."
+      ],
+      [
+        "◎",
+        "Ortodoncia",
+        "Consulta sobre alineación, controles y alternativas según tu evaluación."
+      ],
+      [
+        "◇",
+        "Implantes dentales",
+        "Evaluación de alternativas para reemplazar dientes perdidos."
+      ],
+      [
+        "♡",
+        "Odontopediatría",
+        "Citas y controles dentales para niñas y niños."
+      ],
+      [
+        "✚",
+        "Endodoncia",
+        "Evaluación de molestias y tratamientos para conservar el diente."
+      ],
+      [
+        "↗",
+        "Estética dental",
+        "Consulta sobre opciones para mejorar la apariencia de la sonrisa."
+      ]
+    ]
+  }, image:photo('1629909613654-28e377c37b09',1800), aboutImage:photo('1606811971618-4486d14f3f99',1200)},
+  {...contact, ...{
+    "id": "inmobiliaria",
+    "label": "Inmobiliarias",
+    "brand": "NÓRDICA",
+    "brandLine": "DESARROLLO INMOBILIARIO",
+    "tag": "DEPARTAMENTOS EN LIMA",
+    "title": "Encuentra tu próximo departamento",
+    "copy": "Compara ubicaciones, distribución y etapa de entrega. Solicita planos, precios y disponibilidad antes de programar una visita.",
+    "cta": "Explorar proyectos",
+    "contactCta": "Cotizar un departamento",
+    "actionLabel": "Consultar disponibilidad",
+    "accent": "#f0d58e",
+    "dark": "#23342e",
+    "aboutTitle": "Elige con la información que sí necesitas",
+    "about": "Consulta por orientación, áreas comunes, metraje y estacionamientos. Resolvemos tus dudas sobre la unidad y te guiamos desde la visita hasta el proceso de compra.",
+    "sectionTitle": "Proyectos por distrito",
+    "sectionIntro": "Proyectos ilustrativos. Puedes configurar ubicación, área y etapa de entrega para cada ficha.",
+    "processTitle": "Cómo cotizar tu depa",
+    "steps": [
+      "Elige el distrito y la distribución",
+      "Solicita planos, precio y disponibilidad",
+      "Agenda una visita al proyecto"
+    ],
+    "closingTitle": "Agenda una visita",
+    "closingCopy": "Dinos el distrito y cuántos dormitorios necesitas. Te ayudamos a comparar las opciones.",
+    "clients": [],
+    "cards": [
+      [
+        "⌂",
+        "Magdalena del Mar",
+        "2 y 3 dormitorios · Desde 61 m² · En planos."
+      ],
+      [
+        "◇",
+        "Jesús María",
+        "1 y 2 dormitorios · Desde 43 m² · Entrega inmediata."
+      ],
+      [
+        "↗",
+        "San Miguel",
+        "2 y 3 dormitorios · Desde 58 m² · En construcción."
+      ]
+    ]
+  }, image:photo('1600607687920-4e2a09cf159d',1800), aboutImage:photo('1600566753190-17f0baa2a6c3',1200)},
+  {...contact, ...{
+    "id": "academias",
+    "label": "Academias y colegios",
+    "brand": "AVANZA",
+    "brandLine": "ACADEMIA PREUNIVERSITARIA",
+    "tag": "ADMISIÓN UNIVERSITARIA EN PERÚ",
+    "title": "Prepárate para tu próximo examen",
+    "copy": "Encuentra tu ciclo, compara horarios y elige modalidad presencial o virtual. Practica con simulacros y revisa tu avance con tutoría.",
+    "cta": "Ver ciclos y modalidades",
+    "contactCta": "Pedir informes",
+    "actionLabel": "Consultar por este ciclo",
+    "accent": "#ffd06d",
+    "dark": "#1c3263",
+    "aboutTitle": "Un plan de estudio que puedas seguir",
+    "about": "Organizamos las clases por objetivos y usamos práctica guiada para identificar qué temas reforzar. Consulta por materiales, horarios y acompañamiento durante el ciclo.",
+    "sectionTitle": "Ciclos de preparación",
+    "sectionIntro": "Consulta modalidad, fechas de inicio y horarios del programa que te interesa.",
+    "processTitle": "Cómo matricularte",
+    "steps": [
+      "Escoge la universidad o modalidad",
+      "Consulta fechas, horarios y vacantes",
+      "Confirma la matrícula con el equipo de admisión"
+    ],
+    "closingTitle": "Solicita informes de matrícula",
+    "closingCopy": "Cuéntanos a qué universidad postulas y si prefieres clases en sede o virtuales.",
+    "clients": [],
+    "cards": [
+      [
+        "∑",
+        "Preparación UNI",
+        "Refuerza matemática y ciencias con ejercicios guiados y simulacros."
+      ],
+      [
+        "◎",
+        "Preparación San Marcos",
+        "Repaso por áreas, práctica semanal y seguimiento de tu avance."
+      ],
+      [
+        "↗",
+        "Ciclo virtual",
+        "Clases en vivo y materiales para organizar tu preparación desde casa."
+      ]
+    ]
+  }, image:photo('1523050854058-8df90110c9f1',1800), aboutImage:photo('1509062522246-3755977927d7',1200)}
+ ],
+ legalAreas: [
+  ['Derecho corporativo','Contratos, constitución de empresas y acuerdos entre socios.'],
+  ['Resolución de controversias','Evaluación de alternativas para conflictos civiles y comerciales.'],
+  ['Cumplimiento','Revisión de riesgos legales, procesos internos y obligaciones.'],
+  ['Derecho laboral','Asesoría en relaciones de trabajo y prevención de conflictos.'],
+  ['Derecho tributario','Acompañamiento frente a consultas y procedimientos tributarios.'],
+  ['Bienes e inmuebles','Revisión de documentos para compraventas, alquileres y trámites registrales.'],
+ ],
+};
+
+const txt = (value:unknown,fallback:string,max=800) => typeof value==='string'?value.slice(0,max):fallback;
+const color = (value:unknown,fallback:string) => /^#[0-9a-f]{6}$/i.test(String(value))?String(value):fallback;
+function record(value:unknown):Record<string,unknown>{
+ return value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
+}
+function strings(value:unknown,fallback:string[],count:number,length:number){
+ return Array.isArray(value)?value.filter((item):item is string=>typeof item==='string').slice(0,count).map(item=>item.slice(0,length)):fallback;
+}
+
+export function normalizeDemoSites(value:unknown):DemoSitesContent{
+ const raw=record(value);
+ const incoming=Array.isArray(raw.demos)?raw.demos.map(record):[];
+ const demos=defaultDemoSites.demos.map((base,index)=>{
+  const item=incoming.find(candidate=>candidate.id===base.id) || (!incoming[index]?.id?incoming[index]:undefined) || {};
+  const incomingCards=Array.isArray(item.cards)?item.cards:[];
+  const legacyAreas=base.id==='abogados'&&typeof item.sectionTitle!=='string'&&Array.isArray(raw.legalAreas)?raw.legalAreas:[];
+  const cards=base.cards.map((card,i):DemoCard=>{
+   if(Array.isArray(legacyAreas[i]))return [card[0],txt(legacyAreas[i][0],card[1],100),txt(legacyAreas[i][1],card[2],260)];
+   const next=Array.isArray(incomingCards[i])?incomingCards[i]:[];
+   return [txt(next[0],card[0],10),txt(next[1],card[1],100),txt(next[2],card[2],260)];
+  });
+  return {
+   ...base,cards,brand:txt(item.brand,base.brand,80),brandLine:txt(item.brandLine,base.brandLine,100),
+   tag:txt(item.tag,base.tag,120),title:txt(item.title,base.title,200),copy:txt(item.copy,base.copy,600),
+   cta:txt(item.cta,base.cta,60),contactCta:txt(item.contactCta,base.contactCta,60),
+   catalogUrl:normalizeCatalogUrl(item.catalogUrl),showCatalogButton:item.showCatalogButton===true,
+   actionLabel:txt(item.actionLabel,base.actionLabel,60),image:txt(item.image,base.image,1000),
+   aboutImage:txt(item.aboutImage,base.aboutImage,1000),accent:color(item.accent,base.accent),dark:color(item.dark,base.dark),
+   aboutTitle:txt(item.aboutTitle,base.aboutTitle,180),about:txt(item.about,base.about,700),
+   sectionTitle:txt(item.sectionTitle,base.sectionTitle,120),sectionIntro:txt(item.sectionIntro,base.sectionIntro,300),
+   processTitle:txt(item.processTitle,base.processTitle,120),steps:strings(item.steps,base.steps,3,150),
+   closingTitle:txt(item.closingTitle,base.closingTitle,120),closingCopy:txt(item.closingCopy,base.closingCopy,300),
+   clients:strings(item.clients,base.clients,12,60),phone:txt(item.phone,base.phone,40),
+   whatsapp:txt(item.whatsapp,base.whatsapp,30),address:txt(item.address,base.address,180),email:txt(item.email,base.email,120),
+  };
+ });
+ const incomingAreas=Array.isArray(raw.legalAreas)?raw.legalAreas:[];
+ const legalAreas=defaultDemoSites.legalAreas.map((area,index):[string,string]=>{
+  const next=Array.isArray(incomingAreas[index])?incomingAreas[index]:[];
+  return [txt(next[0],area[0],120),txt(next[1],area[1],320)];
+ });
+ return {demos,legalAreas};
+}

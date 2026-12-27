@@ -1,21 +1,170 @@
 'use client';
+
 import {useEffect,useState,type ChangeEvent} from 'react';
 import {defaultDemoSites,normalizeDemoSites,type DemoSite,type DemoSitesContent} from '@/lib/demo-sites';
+import {normalizeCatalogUrl} from '@/lib/accounting-landing';
+import {BusinessDemoView} from '../page';
+import './demo-admin.css';
 
-function Field({label,value,onChange,area=false}:{label:string;value:string;onChange:(value:string)=>void;area?:boolean}){return <label><span>{label}</span>{area?<textarea rows={3} value={value} onChange={e=>onChange(e.target.value)}/>:<input value={value} onChange={e=>onChange(e.target.value)}/>}</label>}
-function Photo({label,value,onChange}:{label:string;value:string;onChange:(value:string)=>void}){const [busy,setBusy]=useState(false);async function upload(event:ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];if(!file)return;setBusy(true);try{const form=new FormData();form.append('file',file);const response=await fetch('/api/upload?template=demo-sites',{method:'POST',body:form});const data=await response.json();if(!response.ok)throw new Error();onChange(data.url)}catch{alert('No se pudo subir la imagen.')}finally{setBusy(false)}}return <label className="demo-photo"><span>{label}</span><img src={value} alt="Vista previa"/><input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload}/><small>{busy?'Subiendo…':'Cambiar imagen'}</small></label>}
+function Field({label,value,onChange,area=false,url=false}:{label:string;value:string;onChange:(value:string)=>void;area?:boolean;url?:boolean}){
+ return <label><span>{label}</span>{area
+  ? <textarea rows={3} value={value} onChange={event=>onChange(event.target.value)}/>
+  : <input value={value} onChange={event=>onChange(event.target.value)} inputMode={url?'url':undefined} autoComplete={url?'url':undefined}/>}
+ </label>;
+}
 
-export default function DemoSitesAdmin(){const [content,setContent]=useState<DemoSitesContent>(defaultDemoSites),[selected,setSelected]=useState(0),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[notice,setNotice]=useState('');useEffect(()=>{fetch('/api/demo-sites',{cache:'no-store'}).then(async response=>{if(response.status===401){location.replace('/login?next=%2Fadmin');return}if(response.ok)setContent(normalizeDemoSites((await response.json()).content))}).finally(()=>setLoading(false))},[]);const site=content.demos[selected];function patch(values:Partial<DemoSite>){setContent(current=>({...current,demos:current.demos.map((item,index)=>index===selected?{...item,...values}:item)}))}function card(index:number,part:0|1|2,value:string){patch({cards:site.cards.map((item,i)=>i===index?item.map((text,p)=>p===part?value:text) as [string,string,string]:item)})}async function save(){setSaving(true);setNotice('');const response=await fetch('/api/demo-sites',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({content})});if(response.status===401){location.replace('/login?next=%2Fadmin');return}setNotice(response.ok?'Cambios publicados correctamente.':'No se pudo guardar.');setSaving(false)}if(loading)return <main className="demo-admin-loading">Abriendo editor…</main>;return <main className="demo-sites-admin">
- <aside><a href="/">SITIOWEB.SHOP</a><small>EDITOR DE DEMOS</small><nav>{content.demos.map((item,index)=><button className={selected===index?'active':''} key={item.id} onClick={()=>setSelected(index)}>{item.label}</button>)}</nav><a className="open-demo" href="/" target="_blank">Ver sitio ↗</a></aside>
- <section className="demo-editor"><header><div><small>EDITANDO RUBRO</small><h1>{site.label}</h1></div><button onClick={save} disabled={saving}>{saving?'Guardando…':'Guardar y publicar'}</button></header>{notice&&<p className="demo-admin-notice">{notice}</p>}
-  <article><h2>Marca y portada</h2><div className="fields"><Field label="Nombre de la marca" value={site.brand} onChange={brand=>patch({brand})}/><Field label="Texto debajo de la marca" value={site.brandLine} onChange={brandLine=>patch({brandLine})}/><Field label="Etiqueta superior" value={site.tag} onChange={tag=>patch({tag})}/><Field label="Título principal" value={site.title} area onChange={title=>patch({title})}/><Field label="Descripción" value={site.copy} area onChange={copy=>patch({copy})}/><Field label="Texto del botón" value={site.cta} onChange={cta=>patch({cta})}/><label><span>Color principal</span><input type="color" value={site.accent} onChange={e=>patch({accent:e.target.value})}/></label><label><span>Color oscuro</span><input type="color" value={site.dark} onChange={e=>patch({dark:e.target.value})}/></label><Photo label="Imagen de portada" value={site.image} onChange={image=>patch({image})}/></div></article>
-  <article><h2>Presentación</h2><div className="fields"><Field label="Título" value={site.aboutTitle} onChange={aboutTitle=>patch({aboutTitle})}/><Field label="Texto" value={site.about} area onChange={about=>patch({about})}/><Photo label="Imagen de presentación" value={site.aboutImage} onChange={aboutImage=>patch({aboutImage})}/></div></article>
-  <article><h2>Servicios</h2><div className="service-fields">{site.cards.map((item,index)=><div key={index}><Field label="Icono" value={item[0]} onChange={value=>card(index,0,value)}/><Field label="Servicio" value={item[1]} onChange={value=>card(index,1,value)}/><Field label="Descripción" value={item[2]} area onChange={value=>card(index,2,value)}/></div>)}</div></article>
-  {selected===0&&<article><h2>Áreas legales</h2><div className="service-fields">{content.legalAreas.map((area,index)=><div key={index}><Field label={`Área ${index+1}`} value={area[0]} onChange={value=>setContent(current=>({...current,legalAreas:current.legalAreas.map((item,i)=>i===index?[value,item[1]]:item)}))}/><Field label="Descripción" value={area[1]} area onChange={value=>setContent(current=>({...current,legalAreas:current.legalAreas.map((item,i)=>i===index?[item[0],value]:item)}))}/></div>)}</div></article>}
-  <article><h2>Aliados y contacto</h2><div className="fields"><Field label="Empresas de la marquesina (separadas por coma)" value={site.clients.join(', ')} area onChange={value=>patch({clients:value.split(',').map(item=>item.trim()).filter(Boolean)})}/><Field label="WhatsApp" value={site.whatsapp} onChange={whatsapp=>patch({whatsapp})}/><Field label="Teléfono visible" value={site.phone} onChange={phone=>patch({phone})}/><Field label="Dirección" value={site.address} onChange={address=>patch({address})}/><Field label="Correo" value={site.email} onChange={email=>patch({email})}/></div></article>
- </section>
- <aside className="demo-admin-preview"><small>VISTA PREVIA</small><div style={{'--accent':site.accent,'--dark':site.dark,backgroundImage:`linear-gradient(90deg,${site.dark}f2,${site.dark}88),url(${site.image})`} as React.CSSProperties}><b>{site.brand}</b><span>{site.tag}</span><h2>{site.title}</h2><p>{site.copy}</p><i>{site.cta}</i></div></aside>
- <style>{`
- .demo-admin-loading{min-height:100vh;display:grid;place-items:center;font:800 18px Arial;background:#eef3f7;color:#123}.demo-sites-admin{min-height:100vh;display:grid;grid-template-columns:220px minmax(520px,1fr) minmax(340px,36vw);background:#eef3f7;color:#162433;font-family:Arial,sans-serif}.demo-sites-admin>aside:first-child{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:28px 20px;background:#07152b;color:#fff}.demo-sites-admin>aside>a:first-child{font-size:18px;font-weight:950;color:#fff;text-decoration:none}.demo-sites-admin>aside>small{margin:10px 0 26px;color:#6f9fe4;font-size:9px;font-weight:900;letter-spacing:.15em}.demo-sites-admin nav{display:grid;gap:7px}.demo-sites-admin nav button{padding:13px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff08;color:#c6d2e2;text-align:left;font-weight:800;cursor:pointer}.demo-sites-admin nav button.active{border-color:#5da2ff;background:#1677ff;color:#fff}.open-demo{margin-top:auto;padding:12px;border:1px solid #ffffff30;border-radius:10px;color:#fff;text-align:center;text-decoration:none;font-weight:800}.demo-editor{padding:32px 28px 80px}.demo-editor>header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px}.demo-editor>header small{color:#1677ff;font-size:10px;font-weight:900;letter-spacing:.15em}.demo-editor h1{margin:4px 0 0}.demo-editor>header button{padding:14px 19px;border:0;border-radius:11px;background:#1677ff;color:#fff;font-weight:900;cursor:pointer}.demo-admin-notice{padding:12px;border-radius:10px;background:#dff8e9;color:#146c3b;font-weight:800}.demo-editor>article{margin-bottom:20px;padding:22px;border:1px solid #d9e3ec;border-radius:16px;background:#fff;box-shadow:0 10px 30px #18334f0a}.demo-editor article h2{margin:0 0 20px;font-size:19px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}.fields label,.service-fields label{display:grid;gap:7px}.fields label>span,.service-fields label>span{font-size:12px;font-weight:850}.fields :is(input,textarea),.service-fields :is(input,textarea){width:100%;padding:11px 12px;border:1px solid #bdcad7;border-radius:9px;background:#fbfdff;color:#162433;font:inherit;resize:vertical}.fields input[type=color]{min-height:44px;padding:5px}.service-fields{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.service-fields>div{display:grid;gap:11px;padding:14px;border:1px solid #dfe7ee;border-radius:12px;background:#f8fafc}.demo-photo img{width:100%;height:130px;object-fit:cover;border-radius:8px}.demo-photo small{color:#60758a}.demo-admin-preview{position:sticky;top:0;height:100vh;padding:22px;background:#152238;color:#fff}.demo-admin-preview>small{font-size:9px;font-weight:900;letter-spacing:.16em}.demo-admin-preview>div{min-height:520px;display:flex;flex-direction:column;justify-content:flex-end;margin-top:14px;padding:35px;border-radius:16px;background-position:center;background-size:cover;box-shadow:0 22px 55px #0008}.demo-admin-preview b{font-size:22px}.demo-admin-preview span{margin-top:auto;color:var(--accent);font-size:10px;font-weight:900;letter-spacing:.12em}.demo-admin-preview h2{margin:12px 0;font-size:42px;line-height:.96}.demo-admin-preview p{color:#dce5ed;line-height:1.5}.demo-admin-preview i{width:max-content;padding:11px 14px;border-radius:7px;background:var(--accent);color:var(--dark);font-style:normal;font-weight:900}@media(max-width:1050px){.demo-sites-admin{grid-template-columns:190px 1fr}.demo-admin-preview{display:none}}@media(max-width:720px){.demo-sites-admin{display:block}.demo-sites-admin>aside:first-child{position:relative;width:100%;height:auto}.demo-sites-admin nav{grid-template-columns:1fr 1fr}.open-demo{margin-top:20px}.demo-editor{padding:22px 14px 60px}.demo-editor>header{align-items:flex-start}.fields,.service-fields{grid-template-columns:1fr}}
- `}</style>
- </main>}
+function Photo({label,value,onChange}:{label:string;value:string;onChange:(value:string)=>void}){
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState('');
+ async function upload(event:ChangeEvent<HTMLInputElement>){
+  const input=event.currentTarget,file=input.files?.[0];
+  if(!file)return;
+  setBusy(true);setError('');
+  try{
+   const form=new FormData();form.append('file',file);
+   const response=await fetch('/api/upload?template=demo-sites',{method:'POST',body:form});
+   if(!response.ok)throw Error();
+   const data=await response.json();
+   onChange(data.url);
+  }catch{
+   setError('No se pudo subir la imagen.');
+  }finally{
+   setBusy(false);input.value='';
+  }
+ }
+ return <div className="demo-photo">
+  <Field label={label+' (enlace)'} value={value} onChange={onChange}/>
+  {value&&<img src={value} alt="Vista previa de la imagen"/>}
+  <label><span>{busy?'Subiendo…':'Subir una imagen'}</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload} disabled={busy}/></label>
+  {error&&<small role="alert">{error}</small>}
+ </div>;
+}
+
+const brandFields=[
+ ['brand','Nombre de la marca'],['brandLine','Texto debajo de la marca'],['tag','Etiqueta superior'],
+ ['title','Título principal'],['copy','Descripción'],['cta','Botón de portada'],['contactCta','Botón de contacto'],
+] as const;
+const sectionFields=[
+ ['sectionTitle','Título de la sección'],['sectionIntro','Introducción'],['actionLabel','Texto del botón de cada tarjeta'],
+] as const;
+const contactFields=[['whatsapp','WhatsApp'],['phone','Teléfono visible'],['address','Dirección'],['email','Correo']] as const;
+
+export default function DemoSitesAdmin(){
+ const [content,setContent]=useState<DemoSitesContent>(defaultDemoSites);
+ const [selected,setSelected]=useState(defaultDemoSites.demos[0].id);
+ const [loading,setLoading]=useState(true),[loadFailed,setLoadFailed]=useState(false);
+ const [saving,setSaving]=useState(false),[notice,setNotice]=useState('');
+ const [showPreview,setShowPreview]=useState(false),[previewTarget,setPreviewTarget]=useState('#inicio');
+ const [clientLists,setClientLists]=useState<Record<string,string>>({});
+ const site=content.demos.find(item=>item.id===selected)||content.demos[0];
+ useEffect(()=>{
+  setSelected(new URLSearchParams(location.search).get('rubro')||defaultDemoSites.demos[0].id);
+  fetch('/api/demo-sites',{cache:'no-store'}).then(async response=>{
+   if(response.status===401){location.replace('/login?next=%2Fdemo-sitios%2Fadmin');return}
+   if(!response.ok)throw Error();
+   setContent(normalizeDemoSites((await response.json()).content));
+  }).catch(()=>{setLoadFailed(true);setNotice('No se pudieron cargar los demos. Recarga esta página.')}).finally(()=>setLoading(false));
+ },[]);
+ const select=(id:string)=>{
+  setSelected(id);setPreviewTarget('#inicio');setNotice('');
+  const url=new URL(location.href);
+  url.searchParams.set('rubro',id);history.replaceState(null,'',url);
+ };
+ const patch=(values:Partial<DemoSite>)=>{
+  setContent(current=>({...current,demos:current.demos.map(item=>item.id===site.id?{...item,...values}:item)}));
+ };
+ function card(index:number,part:0|1|2,value:string){
+  patch({cards:site.cards.map((item,i)=>{
+   if(i!==index)return item;
+   const updated:[string,string,string]=[...item];updated[part]=value;
+   return updated;
+  })});
+ }
+ function focusPreview(event:React.FocusEvent<HTMLElement>){
+  const section=event.target.closest<HTMLElement>('[data-preview]');
+  if(section?.dataset.preview)setPreviewTarget(section.dataset.preview);
+ }
+ useEffect(()=>{
+  const frame=document.querySelector('.demo-editor-preview');
+  const target=frame?.querySelector(previewTarget);
+  if(!frame||!target)return;
+  const top=target.getBoundingClientRect().top-frame.getBoundingClientRect().top+frame.scrollTop;
+  frame.scrollTo({top:Math.max(0,top-8),behavior:'instant'});
+ },[previewTarget,showPreview,site.id]);
+ async function save(){
+  if(loadFailed)return;
+  const invalid=content.demos.find(demo=>demo.showCatalogButton&&!normalizeCatalogUrl(demo.catalogUrl));
+  if(invalid){
+   select(invalid.id);
+   setNotice('Ingresa un enlace válido para mostrar el botón Ver catálogo.');
+   return;
+  }
+  setSaving(true);setNotice('');
+  try{
+   const response=await fetch('/api/demo-sites',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({content})});
+   if(response.status===401){location.replace('/login?next=%2Fdemo-sitios%2Fadmin');return}
+   setNotice(response.ok?'Cambios publicados correctamente.':'No se pudo guardar. Intenta nuevamente.');
+  }catch{
+   setNotice('No se pudo guardar. Intenta nuevamente.');
+  }finally{
+   setSaving(false);
+  }
+ }
+ if(loading)return <main className="demo-admin-loading">Abriendo editor…</main>;
+ return <main className="demo-editor-layout">
+  <aside className="demo-editor-menu">
+   <a href="/">SITIOWEB.SHOP</a>
+   <nav aria-label="Demos para editar">
+    {content.demos.map(item=><button key={item.id} aria-pressed={site.id===item.id} onClick={()=>select(item.id)}>{item.label}</button>)}
+    <a href="/demo-sitios/admin/contabilidad">Estudio contable · Forch Lau</a>
+   </nav>
+   <a href={`/demo-sitios?rubro=${site.id}`} target="_blank" rel="noreferrer">Ver demo publicado ↗</a>
+  </aside>
+  <section className="demo-editor-form" onFocusCapture={focusPreview}>
+   <header><h1>{site.label}</h1><button onClick={save} disabled={saving||loadFailed}>{saving?'Guardando…':'Guardar y publicar'}</button></header>
+   {notice&&<p className="demo-editor-notice" role="status">{notice}</p>}
+   <button className="demo-preview-toggle" type="button" onClick={()=>setShowPreview(!showPreview)}>{showPreview?'Ocultar vista previa':'Ver vista previa'}</button>
+   <article data-preview="#inicio">
+    <h2>Marca y portada</h2><div className="demo-editor-fields">
+     {brandFields.map(([key,label])=><Field key={key} label={label} value={site[key]} area={key==='copy'||key==='title'} onChange={value=>patch({[key]:value})}/>)}
+     <label><span>Color principal</span><input type="color" value={site.accent} onChange={event=>patch({accent:event.target.value})}/></label>
+     <label><span>Color oscuro</span><input type="color" value={site.dark} onChange={event=>patch({dark:event.target.value})}/></label>
+     <Photo label="Imagen de portada" value={site.image} onChange={image=>patch({image})}/>
+    </div>
+   </article>
+   <article data-preview=".business-actions"><h2>Botón de catálogo</h2>
+    <label className="demo-editor-toggle"><input type="checkbox" checked={site.showCatalogButton} onChange={event=>patch({showCatalogButton:event.target.checked})}/> Mostrar botón «Ver catálogo»</label>
+    <div className="demo-editor-fields"><Field label="Enlace del catálogo" url value={site.catalogUrl} onChange={catalogUrl=>patch({catalogUrl})}/></div>
+   </article>
+   <article data-preview="#servicios"><h2>Tarjetas y servicios</h2>
+    <div className="demo-editor-fields">{sectionFields.map(([key,label])=><Field key={key} label={label} value={site[key]} onChange={value=>patch({[key]:value})}/>)}</div>
+    <div className="demo-editor-cards">{site.cards.map((item,index)=><fieldset key={index}><legend>Tarjeta {index+1}</legend>
+     <Field label="Icono" value={item[0]} onChange={value=>card(index,0,value)}/>
+     <Field label="Título" value={item[1]} onChange={value=>card(index,1,value)}/>
+     <Field label="Descripción" value={item[2]} area onChange={value=>card(index,2,value)}/>
+    </fieldset>)}</div>
+   </article>
+   <article data-preview="#nosotros"><h2>Presentación</h2><div className="demo-editor-fields">
+    <Field label="Título" value={site.aboutTitle} onChange={aboutTitle=>patch({aboutTitle})}/>
+    <Field label="Texto" value={site.about} area onChange={about=>patch({about})}/>
+    <Photo label="Imagen de presentación" value={site.aboutImage} onChange={aboutImage=>patch({aboutImage})}/>
+   </div></article>
+   <article data-preview=".business-process"><h2>Pasos de atención</h2><div className="demo-editor-fields">
+    <Field label="Título" value={site.processTitle} onChange={processTitle=>patch({processTitle})}/>
+    {Array.from({length:3},(_,index)=><Field key={index} label={`Paso ${index+1}`} value={site.steps[index]||''} onChange={value=>patch({steps:Array.from({length:3},(_,i)=>i===index?value:site.steps[i]||'')})}/>)}
+   </div></article>
+   <article data-preview=".business-closing"><h2>Cierre</h2><div className="demo-editor-fields">
+    <Field label="Título" value={site.closingTitle} onChange={closingTitle=>patch({closingTitle})}/>
+    <Field label="Texto" value={site.closingCopy} area onChange={closingCopy=>patch({closingCopy})}/>
+   </div></article>
+   <article data-preview="#contacto"><h2>Contacto y aliados</h2><div className="demo-editor-fields">
+    {contactFields.map(([key,label])=><Field key={key} label={label} value={site[key]} onChange={value=>patch({[key]:value})}/>)}
+    <Field label="Aliados de la marquesina (separados por coma)" value={clientLists[site.id]??site.clients.join(', ')} area onChange={value=>{setClientLists(current=>({...current,[site.id]:value}));patch({clients:value.split(',').map(item=>item.trim()).filter(Boolean)})}}/>
+   </div></article>
+  </section>
+  <aside className={`demo-editor-preview${showPreview?' is-open':''}`} aria-label="Vista previa en vivo">
+   <header><b>Vista previa en vivo</b><button onClick={()=>setShowPreview(false)}>Cerrar</button></header>
+   <BusinessDemoView key={site.id} demo={site} preview/>
+  </aside>
+ </main>;
+}

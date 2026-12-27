@@ -1,0 +1,95 @@
+.demo-accounting{position:relative;isolation:isolate}
+.demo-showcase{background:#0c1420;color:white}
+.demo-showcase .demo-rubros{overflow:visible}
+.demo-showcase .demo-platform,.demo-showcase .demo-admin{color:#fff;text-decoration:none}
+.demo-rubros .demo-admin{white-space:nowrap}
+
+.portfolio-demo{--paper:#f7f5f0;--ink:#182530;background:var(--paper);color:var(--ink)}
+.portfolio-demo *{box-sizing:border-box}
+.portfolio-demo .company-nav{color:#fff}
+.portfolio-demo .company-brand small{color:#d5dfdf}
+.portfolio-demo section[id]{scroll-margin-top:78px}
+.business-hero{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:580px;background:var(--dark);color:white}
+.business-hero-copy{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(40px,7vw,106px) clamp(22px,6vw,98px)}
+.business-hero-copy small{color:var(--accent);font-size:12px;font-weight:850;letter-spacing:.13em}
+.business-hero h1{max-width:16ch;margin:20px 0;font-family:var(--font-space),Arial,sans-serif;font-size:clamp(42px,5vw,84px);line-height:1;letter-spacing:-.05em}
+.business-hero p{max-width:55ch;margin:0 0 24px;color:#e3ebee;font-size:clamp(16px,1.6vw,20px);line-height:1.55}
+.business-hero img{width:100%;height:100%;min-height:360px;object-fit:cover}
+.business-actions{display:flex;flex-wrap:wrap;gap:10px}
+.business-actions>a,.business-actions>span,.business-closing>a{display:inline-flex;align-items:center;gap:12px;min-height:46px;padding:12px 17px;border:1px solid transparent;border-radius:8px;background:var(--accent);color:var(--dark);font-weight:800}
+.business-actions>.business-secondary{background:#0002;border-color:#ffffff65;color:#fff}
+.business-actions a:focus-visible,.business-services a:focus-visible,.business-closing a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.business-services,.business-about,.business-process,.business-closing,.business-footer{padding:clamp(40px,6vw,88px) clamp(22px,7vw,120px)}
+.business-services>header{margin-bottom:28px}
+.business-services h2,.business-about h2,.business-process h2,.business-closing h2{margin:0 0 14px;font-family:var(--font-space),Arial,sans-serif;font-size:clamp(30px,4vw,56px);line-height:1.05;letter-spacing:-.04em}
+.business-services p,.business-about p,.business-closing p{max-width:60ch;line-height:1.55}
+.business-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.business-card-grid article{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:25px;border:1px solid #152c3026;border-radius:15px;background:#fff}
+.business-card-grid i{display:grid;place-items:center;width:42px;height:42px;margin-bottom:14px;border-radius:11px;background:color-mix(in srgb,var(--accent),white 48%);color:var(--dark);font-size:22px;font-style:normal}
+.business-card-grid h3{margin:3px 0;font-size:20px}
+.business-card-grid p{margin:10px 0 19px;color:#43565c}
+.business-card-grid a,.business-about a{margin-top:auto;color:var(--dark);font-weight:850;text-decoration:underline;text-underline-offset:4px}
+.business-about{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(24px,6vw,88px);background:#fff}
+.business-about img{width:100%;max-height:420px;aspect-ratio:4/3;border-radius:15px;object-fit:cover}
+.business-about p{margin:0 0 20px}
+.business-process ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0 0;padding:0;list-style:none;counter-reset:step}
+.business-process li{display:flex;align-items:center;gap:12px;padding:17px 13px;border-top:1px solid #394c4f50;line-height:1.4;counter-increment:step}
+.business-process li::before{content:counter(step,decimal-leading-zero);font-weight:900;color:var(--dark)}
+.business-closing{display:flex;align-items:center;justify-content:space-between;gap:25px;background:var(--dark);color:#fff}
+.business-closing p{color:#e1e7e8}
+.business-closing>a{flex:none}
+.business-footer{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:24px;background:#08151d;color:#fff}
+.business-footer>div{display:grid;gap:8px;align-content:start}
+.business-footer span,.business-footer>div a{color:#ccd9df;overflow-wrap:anywhere}
+.portfolio-demo .demo-client-marquee{color:var(--ink);background:#fff}
+
+.portfolio-abogados{--paper:#f7f5ef}
+.portfolio-abogados .business-hero{grid-template-columns:1.15fr .85fr}
+.portfolio-abogados .business-hero h1{font-family:Georgia,serif;font-weight:500}
+.portfolio-abogados .business-card-grid article{border-radius:0;border-width:1px 0 0;background:transparent}
+.portfolio-odontologia{--paper:#eef9f7}
+.portfolio-odontologia .business-hero{gap:22px;align-items:center;padding-right:clamp(20px,5vw,86px)}
+.portfolio-odontologia .business-hero img{height:auto;max-height:540px;min-height:0;aspect-ratio:4/3;border-radius:22px}
+.portfolio-odontologia .business-card-grid article{border-color:#b5d7d1;border-radius:22px}
+.portfolio-inmobiliaria{--paper:#f4f3eb}
+.portfolio-inmobiliaria .business-hero{display:flex;align-items:flex-end;min-height:min(690px,82vh);isolation:isolate}
+.portfolio-inmobiliaria .business-hero img{position:absolute;inset:0;z-index:-2}
+.portfolio-inmobiliaria .business-hero::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#101e1bef,#162f2860)}
+.portfolio-inmobiliaria .business-card-grid article{border-radius:10px;border-top:5px solid var(--accent)}
+.portfolio-academias{--paper:#eff3fb}
+.portfolio-academias .business-hero{grid-template-columns:1.05fr .95fr}
+.portfolio-academias .business-hero img{clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}
+.portfolio-academias .business-card-grid article{border-color:#c3cfe7;box-shadow:0 6px 22px #1f397513}
+
+.demo-editor-preview .company-nav{height:auto;min-height:64px;flex-wrap:wrap;gap:12px;padding:12px 18px}
+.demo-editor-preview .company-nav>nav{display:none}
+.demo-editor-preview .business-hero{display:flex;flex-direction:column;padding:0;min-height:0;align-items:stretch}
+.demo-editor-preview .business-hero-copy{padding:28px 18px}
+.demo-editor-preview .business-hero h1{font-size:34px}
+.demo-editor-preview .business-hero img{position:relative;inset:auto;min-height:0;max-height:220px;aspect-ratio:16/10;clip-path:none;border-radius:0}
+.demo-editor-preview .business-hero::before{content:none}
+.demo-editor-preview :is(.business-services,.business-about,.business-process,.business-closing,.business-footer){padding:25px 18px}
+.demo-editor-preview :is(.business-card-grid,.business-about,.business-process ol,.business-footer){grid-template-columns:1fr}
+.demo-editor-preview .business-closing{align-items:flex-start;flex-direction:column}
+
+@media(max-width:850px){
+ .business-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .portfolio-demo .company-nav{gap:14px}
+ .portfolio-demo .company-nav>nav{display:none}
+ .portfolio-demo .company-cta{margin-left:auto}
+ .demo-showcase .demo-rubros label{margin:7px 0}
+}
+@media(max-width:680px){
+ .business-hero,.portfolio-abogados .business-hero,.portfolio-academias .business-hero{display:flex;flex-direction:column;min-height:0}
+ .business-hero-copy{padding:50px 22px 32px}
+ .business-hero h1{font-size:clamp(38px,10vw,56px)}
+ .business-hero img,.portfolio-odontologia .business-hero img{height:auto;min-height:0;aspect-ratio:16/10;border-radius:0;clip-path:none}
+ .portfolio-odontologia .business-hero{padding:0;gap:0}
+ .portfolio-inmobiliaria .business-hero{min-height:535px;justify-content:flex-end}
+ .portfolio-inmobiliaria .business-hero img{height:100%}
+ .business-card-grid,.business-about,.business-process ol,.business-footer{grid-template-columns:1fr}
+ .business-closing{align-items:flex-start;flex-direction:column}
+ .portfolio-demo .company-cta{white-space:normal;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.portfolio-demo .demo-client-marquee *{animation:none!important}}

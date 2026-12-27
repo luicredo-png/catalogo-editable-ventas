@@ -1,0 +1,141 @@
+{
+  "catalogUrl": "",
+  "showCatalogButton": false,
+  "brand": "Estudio Contable FORCH LAU",
+  "logoImage": "/forchlu-logo-premium.webp",
+  "whatsapp": "51977325525",
+  "bodyFont": "outfit",
+  "headingFont": "space",
+  "heroSize": 100,
+  "headingSize": 100,
+  "bodySize": 100,
+  "topNotice": "Decisiones claras empiezan con números bien ordenados.",
+  "brochureLabel": "SOLICITAR PRESENTACIÓN",
+  "heroEyebrow": "ESTUDIO CONTABLE · LIMA-PUCALLPA-HAUNUCO",
+  "heroTitle": "Transformamos tu contabilidad en una herramienta estratégica",
+  "heroDescription": "Acompañamos a empresas y emprendedores con servicios contables, tributarios y financieros que convierten la información en mejores decisiones.",
+  "heroButton": "AGENDA UNA CONSULTA",
+  "heroImage": "https://images.unsplash.com/photo-1556761175-4b46a572b786?auto=format&fit=crop&w=1800&q=84",
+  "heroTextEffect": "classic",
+  "headerLayout": "logo-first",
+  "pillars": [
+    {
+      "icon": "ledger",
+      "title": "Planificación contable",
+      "description": "Orden y control para tu operación."
+    },
+    {
+      "icon": "chart",
+      "title": "Información para decidir",
+      "description": "Reportes claros y oportunos."
+    },
+    {
+      "icon": "growth",
+      "title": "Crecimiento con respaldo",
+      "description": "Estrategia financiera sostenible."
+    }
+  ],
+  "aboutTitle": "Relaciones que fortalecen negocios",
+  "aboutText": "El verdadero valor está en acompañar de cerca. Más que procesar información, construimos una alianza con respuestas claras, criterio profesional y atención constante.",
+  "aboutImage": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=84",
+  "experienceValue": "15+",
+  "experienceLabel": "Años de experiencia",
+  "approachTitle": "Pensamiento claro, resultados sólidos",
+  "approachText": "La claridad financiera es la base de decisiones empresariales inteligentes. Integramos contabilidad, tributación y análisis para darte una visión completa del negocio.",
+  "approachImage": "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1400&q=84",
+  "approachPoints": [
+    {
+      "icon": "check",
+      "title": "Historial comprobado",
+      "description": "Experiencia acompañando empresas de distintos sectores."
+    },
+    {
+      "icon": "target",
+      "title": "Enfoque orientado a resultados",
+      "description": "Diagnósticos y estrategias que se convierten en acciones."
+    },
+    {
+      "icon": "people",
+      "title": "Socios estratégicos, no solo asesores",
+      "description": "Entendemos tu operación antes de recomendar."
+    }
+  ],
+  "servicesTitle": "Tu aliado contable y empresarial",
+  "servicesIntro": "Soluciones diseñadas para ordenar, proteger e impulsar tu negocio.",
+  "services": [
+    {
+      "icon": "calculator",
+      "title": "Outsourcing contable",
+      "description": "Gestión contable completa con información actualizada."
+    },
+    {
+      "icon": "briefcase",
+      "title": "Consultoría de negocios",
+      "description": "Análisis para decisiones comerciales y financieras."
+    },
+    {
+      "icon": "chart",
+      "title": "Auditoría contable y financiera",
+      "description": "Revisiones que fortalecen transparencia y sostenibilidad."
+    },
+    {
+      "icon": "balance",
+      "title": "Asesoría tributaria",
+      "description": "Prevención de riesgos y cumplimiento oportuno."
+    },
+    {
+      "icon": "growth",
+      "title": "Planeamiento financiero",
+      "description": "Proyecciones y control para un crecimiento saludable."
+    },
+    {
+      "icon": "folder",
+      "title": "Gestión laboral y societaria",
+      "description": "Soporte en planillas, contratos y trámites empresariales."
+    }
+  ],
+  "whyTitle": "¿Por qué elegirnos?",
+  "whyText": "Cada empresa es única. Diseñamos una atención cercana que combina experiencia, flexibilidad y una mirada práctica de los resultados.",
+  "whyImage": "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1400&q=84",
+  "reasons": [
+    {
+      "icon": "target",
+      "title": "Soluciones personalizadas",
+      "description": "Estrategias alineadas a tu industria y tamaño."
+    },
+    {
+      "icon": "growth",
+      "title": "Enfoque en resultados",
+      "description": "Información que impulsa decisiones rentables."
+    },
+    {
+      "icon": "shield",
+      "title": "Experiencia y respaldo",
+      "description": "Procesos confiables para operar con tranquilidad."
+    },
+    {
+      "icon": "people",
+      "title": "Atención cercana",
+      "description": "Comunicación directa y acompañamiento constante."
+    }
+  ],
+  "ctaTitle": "Es momento de impulsar tu negocio",
+  "ctaText": "Conversemos sobre tus necesidades y encuentra una estrategia contable diseñada para tu realidad.",
+  "ctaButton": "SOLICITA ASESORÍA",
+  "ctaImage": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1800&q=84",
+  "address": "HUANUCO-LIMA-PUCALLPA",
+  "phone": "(+51) 977325525",
+  "email": "Forchlauperu2026@gmail.com",
+  "instagram": "https://www.instagram.com/forchlau/",
+  "facebook": "https://www.facebook.com/laurenciobejarano",
+  "tiktokUrl": "https://www.tiktok.com/@forchlau",
+  "locationUrl": "",
+  "clientLogos": [
+    "/api/media/asset-public-40b14f4d-67fc-4161-8fb7-3dd6b2fff2e1.webp",
+    "/api/media/asset-public-01c054f5-47a5-4fb5-94a2-3717307026af.webp",
+    "/api/media/asset-public-1789f94c-c337-49da-9193-6cfde6486e37.webp",
+    "/api/media/asset-public-11a34380-f75a-4d81-9fb3-38914ec2e5f3.webp",
+    "/api/media/asset-public-557ee0a3-75b9-4e8f-8584-14b45236ba02.webp"
+  ],
+  "showClientMarquee": true
+}

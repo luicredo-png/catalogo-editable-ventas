@@ -109,3 +109,11 @@
  .accounting-hero:has(.accounting-catalog-link){display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:24px;padding-bottom:20px}
  .accounting-hero:has(.accounting-catalog-link)>.accounting-pillars{position:relative;inset:auto}
 }
+
+.landing-preview-frame{overflow-y:auto;overflow-x:hidden}
+.landing-preview-size{position:relative;overflow:hidden}
+.landing-preview-canvas{pointer-events:auto}
+.landing-preview-canvas .accounting-header,.landing-preview-canvas .accounting-nav{position:relative;inset:auto}
+.accounting-hero .accounting-preview-catalog-draft{display:inline-flex;align-items:center;min-height:46px;margin:0;padding:0 22px;border:1px dashed #94b6f3;border-radius:4px;color:#e1ebff;font-size:13px;letter-spacing:.04em}
+.landing-catalog-preview-link{margin-top:14px}
+.landing-catalog-preview-link a{color:#1455a6;font-weight:750}
