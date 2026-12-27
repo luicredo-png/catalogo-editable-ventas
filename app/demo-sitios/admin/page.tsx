@@ -4,6 +4,8 @@ import {useEffect,useState,type ChangeEvent} from 'react';
 import {defaultDemoSites,normalizeDemoSites,type DemoSite,type DemoSitesContent,type DemoPoint} from '@/lib/demo-sites';
 import {normalizeCatalogUrl} from '@/lib/accounting-landing';
 import {BusinessDemoView} from '../page';
+import {BackgroundControls,DemoEditorPicker,ExtraSectionEditor,ExtraSectionsMenu} from '../../landing-editor-controls';
+import type {LandingSector} from '@/lib/landing-backgrounds';
 import './demo-admin.css';
 
 function Field({label,value,onChange,area=false,url=false}:{label:string;value:string;onChange:(value:string)=>void;area?:boolean;url?:boolean}){
@@ -60,14 +62,27 @@ const sectionFields=[
 ] as const;
 const contactFields=[['whatsapp','WhatsApp'],['phone','Teléfono visible'],['address','Dirección'],['email','Correo']] as const;
 
+const editorSections=[
+ ['header','Cabecera','.company-nav'],['cover','Portada','#inicio'],
+ ['highlights','Destacados de portada','.business-pillars'],['about','Presentación','#nosotros'],
+ ['approach','Pasos de atención','#proceso'],['services','Servicios','#servicios'],
+ ['benefits','Beneficios','#beneficios'],['closing','Cierre','.business-closing'],
+ ['marquee','Marquesina','.client-marquee'],['contact','Contacto','#contacto'],
+ ['catalog','Botón de catálogo','.business-actions'],
+] as const;
+
 export default function DemoSitesAdmin(){
  const [content,setContent]=useState<DemoSitesContent>(defaultDemoSites);
  const [selected,setSelected]=useState(defaultDemoSites.demos[0].id);
  const [loading,setLoading]=useState(true),[loadFailed,setLoadFailed]=useState(false);
  const [saving,setSaving]=useState(false),[notice,setNotice]=useState('');
+ const [sector,setSector]=useState<string>('cover');
+ const [dirty,setDirty]=useState(false);
  const [showPreview,setShowPreview]=useState(false),[previewTarget,setPreviewTarget]=useState('#inicio');
  const [clientLists,setClientLists]=useState<Record<string,string>>({});
  const site=content.demos.find(item=>item.id===selected)||content.demos[0];
+ const extra=site.extraSections.find(section=>section.id===sector);
+ const chooseSector=(id:string)=>{setSector(id);setPreviewTarget(editorSections.find(item=>item[0]===id)?.[2]??'#'+id);if(innerWidth<=950)requestAnimationFrame(()=>document.querySelector('.demo-editor-form')?.scrollIntoView({block:'start'}))};
  useEffect(()=>{
   setSelected(new URLSearchParams(location.search).get('rubro')||defaultDemoSites.demos[0].id);
   fetch('/api/demo-sites',{cache:'no-store'}).then(async response=>{
@@ -77,11 +92,12 @@ export default function DemoSitesAdmin(){
   }).catch(()=>{setLoadFailed(true);setNotice('No se pudieron cargar los demos. Recarga esta página.')}).finally(()=>setLoading(false));
  },[]);
  const select=(id:string)=>{
-  setSelected(id);setPreviewTarget('#inicio');setNotice('');
+  setSelected(id);setNotice('');chooseSector('cover');
   const url=new URL(location.href);
   url.searchParams.set('rubro',id);history.replaceState(null,'',url);
  };
  const patch=(values:Partial<DemoSite>)=>{
+  setDirty(true);
   setContent(current=>({...current,demos:current.demos.map(item=>item.id===site.id?{...item,...values}:item)}));
  };
  function card(index:number,part:0|1|2,value:string){
@@ -101,12 +117,12 @@ export default function DemoSitesAdmin(){
   if(!frame||!target)return;
   const top=target.getBoundingClientRect().top-frame.getBoundingClientRect().top+frame.scrollTop;
   frame.scrollTo({top:Math.max(0,top-8),behavior:'instant'});
- },[previewTarget,showPreview,site.id]);
+ },[previewTarget,showPreview,site.id,site.extraSections.length]);
  async function save(){
   if(loadFailed)return;
   const invalid=content.demos.find(demo=>demo.showCatalogButton&&!normalizeCatalogUrl(demo.catalogUrl));
   if(invalid){
-   select(invalid.id);
+   select(invalid.id);chooseSector('catalog');
    setNotice('Ingresa un enlace válido para mostrar el botón Ver catálogo.');
    return;
   }
@@ -115,68 +131,87 @@ export default function DemoSitesAdmin(){
    const response=await fetch('/api/demo-sites',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({content})});
    if(response.status===401){location.replace('/login?next=%2Fdemo-sitios%2Fadmin');return}
    setNotice(response.ok?'Cambios publicados correctamente.':'No se pudo guardar. Intenta nuevamente.');
+   if(response.ok)setDirty(false);
   }catch{
    setNotice('No se pudo guardar. Intenta nuevamente.');
   }finally{
    setSaving(false);
   }
  }
+ const addSection=()=>{
+  if(site.extraSections.length>=12)return;
+  const id='extra-'+crypto.randomUUID();
+  patch({extraSections:[...site.extraSections,{id,title:'',text:'',image:''}]});
+  chooseSector(id);
+ };
+ const background=(id:LandingSector)=><BackgroundControls
+  first={site.dark} second={site.accent} value={site.backgrounds[id]}
+  overImage={id==='closing'||(id==='cover'&&site.id==='inmobiliaria')}
+  onChange={value=>{
+   const backgrounds={...site.backgrounds};
+   if(value)backgrounds[id]=value;else delete backgrounds[id];
+   patch({backgrounds});
+  }}
+ />;
  if(loading)return <main className="demo-admin-loading">Abriendo editor…</main>;
  return <main className="demo-editor-layout">
   <aside className="demo-editor-menu">
    <a href="/">SITIOWEB.SHOP</a>
-   <nav aria-label="Demos para editar">
-    {content.demos.map(item=><button key={item.id} aria-pressed={site.id===item.id} onClick={()=>select(item.id)}>{item.label}</button>)}
-    <a href="/demo-sitios/admin/contabilidad">Estudio contable · Forch Lau</a>
+   <DemoEditorPicker selected={site.id} onSelect={select} onLeave={()=>!dirty||window.confirm('Hay cambios sin guardar. ¿Quieres salir del editor de estos demos?')}/>
+   <nav aria-label="Secciones del demo">
+    {editorSections.map(([id,label])=><button key={id} aria-pressed={sector===id} onClick={()=>chooseSector(id)}>{label}</button>)}
+    <ExtraSectionsMenu items={site.extraSections} selected={sector} onSelect={chooseSector} onAdd={addSection}/>
    </nav>
    <a href={`/demo-sitios?rubro=${site.id}`} target="_blank" rel="noreferrer">Ver demo publicado ↗</a>
   </aside>
   <section className="demo-editor-form" onFocusCapture={focusPreview}>
-   <header><h1>{site.label}</h1><button onClick={save} disabled={saving||loadFailed}>{saving?'Guardando…':'Guardar y publicar'}</button></header>
+   <header><h1>{extra?(extra.title||'Nueva sección'):editorSections.find(item=>item[0]===sector)?.[1]}</h1><button onClick={save} disabled={saving||loadFailed}>{saving?'Guardando…':'Guardar y publicar'}</button></header>
    {notice&&<p className="demo-editor-notice" role="status">{notice}</p>}
    <button className="demo-preview-toggle" type="button" onClick={()=>setShowPreview(!showPreview)}>{showPreview?'Ocultar vista previa':'Ver vista previa'}</button>
-   <article data-preview="#inicio">
-    <h2>Marca y portada</h2><div className="demo-editor-fields">
-     {brandFields.map(([key,label])=><Field key={key} label={label} value={site[key]} area={key==='copy'||key==='title'} onChange={value=>patch({[key]:value})}/>)}
+   {extra&&<article><ExtraSectionEditor key={extra.id} item={extra} items={site.extraSections} onChange={extraSections=>patch({extraSections})} onRemove={()=>chooseSector('cover')} upload={onChange=><Photo label="Imagen de la sección" value={extra.image} onChange={onChange}/>} /></article>}
+   {sector==='header'&&<article data-preview=".company-nav"><h2>Marca y navegación</h2>{background('header')}<div className="demo-editor-fields">
+     {brandFields.filter(([key])=>['brand','brandLine','contactCta'].includes(key)).map(([key,label])=><Field key={key} label={label} value={site[key]} onChange={value=>patch({[key]:value})}/>)}
      <label><span>Color principal</span><input type="color" value={site.accent} onChange={event=>patch({accent:event.target.value})}/></label>
      <label><span>Color oscuro</span><input type="color" value={site.dark} onChange={event=>patch({dark:event.target.value})}/></label>
+   </div></article>}
+   {sector==='cover'&&<article data-preview="#inicio"><h2>Contenido de portada</h2>{background('cover')}<div className="demo-editor-fields">
+     {brandFields.filter(([key])=>!['brand','brandLine','contactCta'].includes(key)).map(([key,label])=><Field key={key} label={label} value={site[key]} area={key==='copy'||key==='title'} onChange={value=>patch({[key]:value})}/>)}
      <Photo label="Imagen de portada" value={site.image} onChange={image=>patch({image})}/>
-    </div>
-    <Points label="Destacado de portada" items={site.pillars} onChange={pillars=>patch({pillars})}/>
-   </article>
-   <article data-preview=".business-actions"><h2>Botón de catálogo</h2>
+   </div></article>}
+   {sector==='highlights'&&<article data-preview=".business-pillars"><h2>Destacados de portada</h2>{background('highlights')}<Points label="Destacado" items={site.pillars} onChange={pillars=>patch({pillars})}/></article>}
+   {sector==='catalog'&&<article data-preview=".business-actions"><h2>Botón de catálogo</h2>
     <label className="demo-editor-toggle"><input type="checkbox" checked={site.showCatalogButton} onChange={event=>patch({showCatalogButton:event.target.checked})}/> Mostrar botón «Ver catálogo»</label>
     <div className="demo-editor-fields"><Field label="Enlace del catálogo" url value={site.catalogUrl} onChange={catalogUrl=>patch({catalogUrl})}/></div>
-   </article>
-   <article data-preview="#servicios"><h2>Tarjetas y servicios</h2>
+   </article>}
+   {sector==='services'&&<article data-preview="#servicios"><h2>Tarjetas y servicios</h2>{background('services')}
     <div className="demo-editor-fields">{sectionFields.map(([key,label])=><Field key={key} label={label} value={site[key]} onChange={value=>patch({[key]:value})}/>)}</div>
     <div className="demo-editor-cards">{site.cards.map((item,index)=><fieldset key={index}><legend>Tarjeta {index+1}</legend>
      <Field label="Icono" value={item[0]} onChange={value=>card(index,0,value)}/>
      <Field label="Título" value={item[1]} onChange={value=>card(index,1,value)}/>
      <Field label="Descripción" value={item[2]} area onChange={value=>card(index,2,value)}/>
     </fieldset>)}</div>
-   </article>
-   <article data-preview="#nosotros"><h2>Presentación</h2><div className="demo-editor-fields">
+   </article>}
+   {sector==='about'&&<article data-preview="#nosotros"><h2>Presentación</h2>{background('about')}<div className="demo-editor-fields">
     <Field label="Título" value={site.aboutTitle} onChange={aboutTitle=>patch({aboutTitle})}/>
     <Field label="Texto" value={site.about} area onChange={about=>patch({about})}/>
     <Photo label="Imagen de presentación" value={site.aboutImage} onChange={aboutImage=>patch({aboutImage})}/>
-   </div></article>
-   <article data-preview="#proceso"><h2>Pasos de atención</h2><div className="demo-editor-fields">
+   </div></article>}
+   {sector==='approach'&&<article data-preview="#proceso"><h2>Pasos de atención</h2>{background('approach')}<div className="demo-editor-fields">
     <Field label="Título" value={site.processTitle} onChange={processTitle=>patch({processTitle})}/>
     {Array.from({length:3},(_,index)=><Field key={index} label={`Paso ${index+1}`} value={site.steps[index]||''} onChange={value=>patch({steps:Array.from({length:3},(_,i)=>i===index?value:site.steps[i]||'')})}/>)}
     <Photo label="Imagen de pasos de atención" value={site.processImage} onChange={processImage=>patch({processImage})}/>
-   </div></article>
-   <article data-preview="#beneficios"><h2>Beneficios</h2><div className="demo-editor-fields">
+   </div></article>}
+   {sector==='benefits'&&<article data-preview="#beneficios"><h2>Beneficios</h2>{background('benefits')}<div className="demo-editor-fields">
     <Field label="Título de beneficios" value={site.whyTitle} onChange={whyTitle=>patch({whyTitle})}/>
     <Field label="Introducción" value={site.whyIntro} area onChange={whyIntro=>patch({whyIntro})}/>
     <Photo label="Imagen de beneficios" value={site.whyImage} onChange={whyImage=>patch({whyImage})}/>
-   </div><Points label="Beneficio" items={site.reasons} onChange={reasons=>patch({reasons})}/></article>
-   <article data-preview=".business-closing"><h2>Cierre</h2><div className="demo-editor-fields">
+   </div><Points label="Beneficio" items={site.reasons} onChange={reasons=>patch({reasons})}/></article>}
+   {sector==='closing'&&<article data-preview=".business-closing"><h2>Cierre</h2>{background('closing')}<div className="demo-editor-fields">
     <Field label="Título" value={site.closingTitle} onChange={closingTitle=>patch({closingTitle})}/>
     <Field label="Texto" value={site.closingCopy} area onChange={closingCopy=>patch({closingCopy})}/>
     <Photo label="Imagen de cierre" value={site.closingImage} onChange={closingImage=>patch({closingImage})}/>
-   </div></article>
-   <article data-preview=".client-marquee"><h2>Marquesina</h2>
+   </div></article>}
+   {sector==='marquee'&&<article data-preview=".client-marquee"><h2>Marquesina</h2>{background('marquee')}
     <label className="demo-editor-toggle"><input type="checkbox" checked={site.showClientMarquee} onChange={event=>patch({showClientMarquee:event.target.checked})}/> Mostrar marquesina</label>
     <div className="demo-editor-fields">
      <Field label="Título de la marquesina" value={site.marqueeTitle} onChange={marqueeTitle=>patch({marqueeTitle})}/>
@@ -187,10 +222,10 @@ export default function DemoSitesAdmin(){
      </div>)}
      {site.clientLogos.length<20&&<button type="button" onClick={()=>patch({clientLogos:[...site.clientLogos,'']})}>Añadir logo</button>}
     </div>
-   </article>
-   <article data-preview="#contacto"><h2>Contacto</h2><div className="demo-editor-fields">
+   </article>}
+   {sector==='contact'&&<article data-preview="#contacto"><h2>Contacto</h2>{background('contact')}<div className="demo-editor-fields">
     {contactFields.map(([key,label])=><Field key={key} label={label} value={site[key]} onChange={value=>patch({[key]:value})}/>)}
-   </div></article>
+   </div></article>}
   </section>
   <aside className={`demo-editor-preview${showPreview?' is-open':''}`} aria-label="Vista previa en vivo">
    <header><b>Vista previa en vivo</b><button onClick={()=>setShowPreview(false)}>Cerrar</button></header>

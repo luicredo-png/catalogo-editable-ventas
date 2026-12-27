@@ -1,0 +1,7 @@
+.landing-extra-section{padding:clamp(38px,6vw,76px) clamp(22px,7vw,120px);scroll-margin-top:76px}
+.landing-extra-section.with-image{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(20px,5vw,70px)}
+.landing-extra-section h2{margin:0 0 12px;font-family:var(--landing-heading-font,var(--font-space),Arial,sans-serif);font-size:clamp(26px,4vw,54px);line-height:1.07}
+.landing-extra-section p{max-width:70ch;margin:0;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.landing-extra-section img{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:12px}
+.demo-editor-preview .landing-extra-section{padding:25px 18px}
+@media(max-width:730px){.landing-extra-section.with-image{grid-template-columns:1fr}}

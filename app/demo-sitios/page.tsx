@@ -6,20 +6,23 @@ import {accountingDemoId,accountingDemoLabel,defaultDemoSites,normalizeDemoSites
 import {normalizeAccountingLanding,normalizeCatalogUrl} from '@/lib/accounting-landing';
 import forchLau from '@/lib/forch-lau-demo.json';
 import {LandingView} from '../estudio-contable/accounting-landing';
-import {ClientMarquee,useLandingReveal} from '../landing-effects';
+import {ClientMarquee,ExtraLandingSections,useLandingReveal} from '../landing-effects';
+import {sectorBackgroundStyle,type LandingSector} from '@/lib/landing-backgrounds';
 import '../estudio-contable/accounting.css';
 import './demo-sites.css';
 import './business-demos.css';
 
 export function BusinessDemoView({demo,preview=false}:{demo:DemoSite;preview?:boolean}){
  const landingRef=useLandingReveal(
-  '.business-hero-copy>small,.business-hero-copy>h1,.business-hero-copy>p,.business-actions,.business-pillars article,.business-about>div,.business-process>div,.business-services>header,.business-card-grid article,.business-benefits>header,.business-benefits article,.business-closing>div,.business-footer>div',
-  '.business-hero>img,.business-about>img,.business-process>img,.business-benefits>img,.business-closing>img',
+  '.business-hero-copy>small,.business-hero-copy>h1,.business-hero-copy>p,.business-actions,.business-pillars article,.business-about>div,.business-process>div,.business-services>header,.business-card-grid article,.business-benefits>header,.business-benefits article,.business-closing>div,.business-footer>div,.landing-extra-section>div',
+  '.business-hero>img,.business-about>img,.business-process>img,.business-benefits>img,.business-closing>img,.landing-extra-section>img',
   preview,
+  demo.extraSections.length,
  );
  const message=(text:string)=>`https://wa.me/${demo.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent(text)}`;
  const contact=message(`Hola, me gustaría recibir más información sobre ${demo.brand}.`);
  const catalogUrl=demo.showCatalogButton?normalizeCatalogUrl(demo.catalogUrl):'';
+ const background=(sector:LandingSector,image?:string)=>sectorBackgroundStyle(demo.backgrounds[sector],image);
  const theme={'--accent':demo.accent,'--dark':demo.dark} as CSSProperties;
  const brand=<><i>{demo.brand.slice(0,1)}</i><span><strong>{demo.brand}</strong><small>{demo.brandLine}</small></span></>;
  const copy=<div className="business-hero-copy">
@@ -30,30 +33,30 @@ export function BusinessDemoView({demo,preview=false}:{demo:DemoSite;preview?:bo
   </div>
  </div>;
  return <div ref={landingRef} className={`business-demo portfolio-demo portfolio-${demo.id}${preview?' is-preview':''}`} style={theme}>
-  <header className="company-nav">
+  <header className="company-nav" style={background('header')}>
    <a className="company-brand" href="#inicio">{brand}</a>
    <nav aria-label="Secciones del sitio"><a href="#servicios">{demo.sectionTitle}</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a></nav>
    <a className="company-cta" href={contact} target="_blank" rel="noreferrer">{demo.contactCta}</a>
   </header>
-  <section id="inicio" className="business-hero">
+  <section id="inicio" className={`business-hero${demo.backgrounds.cover&&demo.id==='inmobiliaria'?' business-hero-custom':''}`} style={background('cover',demo.id==='inmobiliaria'?demo.image:undefined)}>
    {copy}
-   <img src={demo.image} alt="" fetchPriority={preview?'auto':'high'}/>
-   <section className="business-pillars" aria-label="Información destacada">
+   {(demo.id!=='inmobiliaria'||!demo.backgrounds.cover)&&<img src={demo.image} alt="" fetchPriority={preview?'auto':'high'}/>}
+   <section className="business-pillars" style={background('highlights')} aria-label="Información destacada">
     {demo.pillars.map(([title,description],index)=><article key={index}><h2>{title}</h2><p>{description}</p></article>)}
    </section>
   </section>
-  <section id="nosotros" className="business-about">
+  <section id="nosotros" className="business-about" style={background('about')}>
    <img src={demo.aboutImage} alt="" loading="lazy"/>
    <div><h2>{demo.aboutTitle}</h2><p>{demo.about}</p><a href={contact} target="_blank" rel="noreferrer">{demo.contactCta} <b aria-hidden="true">→</b></a></div>
   </section>
-  <section id="proceso" className="business-process">
+  <section id="proceso" className="business-process" style={background('approach')}>
    <div>
     <h2>{demo.processTitle}</h2>
     <ol>{demo.steps.filter(step=>step.trim()).map((step,index)=><li key={index}>{step}</li>)}</ol>
    </div>
    <img src={demo.processImage} alt="" loading="lazy"/>
   </section>
-  <section id="servicios" className="business-services">
+  <section id="servicios" className="business-services" style={background('services')}>
    <header><h2>{demo.sectionTitle}</h2><p>{demo.sectionIntro}</p></header>
    <div className="business-card-grid">
     {demo.cards.map(([icon,title,description],index)=><article key={index}>
@@ -62,19 +65,20 @@ export function BusinessDemoView({demo,preview=false}:{demo:DemoSite;preview?:bo
     </article>)}
    </div>
   </section>
-  <section id="beneficios" className="business-benefits">
+  <section id="beneficios" className="business-benefits" style={background('benefits')}>
    <header><h2>{demo.whyTitle}</h2><p>{demo.whyIntro}</p></header>
    <div className="business-reasons">
     {demo.reasons.map(([title,description],index)=><article key={index}><h3>{title}</h3><p>{description}</p></article>)}
    </div>
    <img src={demo.whyImage} alt="" loading="lazy"/>
   </section>
-  <section className="business-closing">
-   <img src={demo.closingImage} alt="" loading="lazy"/>
+  <section className={`business-closing${demo.backgrounds.closing?' business-closing-custom':''}`} style={background('closing',demo.closingImage)}>
+   {!demo.backgrounds.closing&&<img src={demo.closingImage} alt="" loading="lazy"/>}
    <div><h2>{demo.closingTitle}</h2><p>{demo.closingCopy}</p><a href={contact} target="_blank" rel="noreferrer">{demo.contactCta} <b aria-hidden="true">→</b></a></div>
   </section>
-  {demo.showClientMarquee&&<ClientMarquee logos={demo.clientLogos} names={demo.clients} title={demo.marqueeTitle} preview={preview}/>}
-  <footer id="contacto" className="business-footer"><a className="company-brand" href="#inicio">{brand}</a>
+  <ExtraLandingSections sections={demo.extraSections} preview={preview}/>
+  {demo.showClientMarquee&&<ClientMarquee logos={demo.clientLogos} names={demo.clients} title={demo.marqueeTitle} preview={preview} style={background('marquee')}/>}
+  <footer id="contacto" className="business-footer" style={background('contact')}><a className="company-brand" href="#inicio">{brand}</a>
    <div><strong>Contacto</strong><span>{demo.address}</span>{demo.phone&&<a href={`tel:${demo.phone.replace(/[^\d+]/g,'')}`}>{demo.phone}</a>}{demo.email&&<a href={`mailto:${demo.email}`}>{demo.email}</a>}</div>
    <div><strong>Enlaces</strong><a href="#servicios">{demo.sectionTitle}</a><a href={contact} target="_blank" rel="noreferrer">WhatsApp</a></div>
   </footer>
