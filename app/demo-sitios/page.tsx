@@ -6,9 +6,10 @@ import {accountingDemoId,accountingDemoLabel,defaultDemoSites,normalizeDemoSites
 import {normalizeAccountingLanding,normalizeCatalogUrl} from '@/lib/accounting-landing';
 import forchLau from '@/lib/forch-lau-demo.json';
 import {LandingView} from '../estudio-contable/accounting-landing';
+import {Icon} from '../landing-icons';
 import {LandingGallery} from '../landing-gallery';
 import {ClientMarquee,ExtraLandingSections,useLandingReveal} from '../landing-effects';
-import {landingTextProps,sectorBackgroundStyle,type LandingSector} from '@/lib/landing-backgrounds';
+import {landingIconKey,landingTextProps,sectorBackgroundStyle,type LandingSector} from '@/lib/landing-backgrounds';
 import '../estudio-contable/accounting.css';
 import './demo-sites.css';
 import './business-demos.css';
@@ -71,7 +72,7 @@ export function BusinessDemoView({demo,preview=false}:{demo:DemoSite;preview?:bo
    <header><h2>{demo.sectionTitle}</h2><p>{demo.sectionIntro}</p></header>
    <div className="business-card-grid">
     {demo.cards.map(([icon,title,description],index)=><article key={index}>
-     {icon&&<i aria-hidden="true">{icon}</i>}<h3>{title}</h3><p>{description}</p>
+     {icon&&<i aria-hidden="true">{landingIconKey(icon)?<Icon name={icon}/>:icon}</i>}<h3>{title}</h3><p>{description}</p>
      <a href={message(`Hola, quisiera consultar por ${title}.`)} target="_blank" rel="noreferrer">{demo.actionLabel} <b aria-hidden="true">→</b></a>
     </article>)}
    </div>

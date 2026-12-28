@@ -4,7 +4,7 @@ import {useEffect,useRef,useState,type ChangeEvent} from 'react';
 import {defaultDemoSites,normalizeDemoSites,type DemoSite,type DemoSitesContent,type DemoPoint} from '@/lib/demo-sites';
 import {normalizeCatalogUrl} from '@/lib/accounting-landing';
 import {BusinessDemoView} from '../page';
-import {BackgroundControls,DemoEditorPicker,ExtraSectionEditor,ExtraSectionsMenu,GalleryEditor,TextStyleControls,uploadLandingImage} from '../../landing-editor-controls';
+import {BackgroundControls,DemoEditorPicker,ExtraSectionEditor,ExtraSectionsMenu,GalleryEditor,IconPicker,TextStyleControls,uploadLandingImage} from '../../landing-editor-controls';
 import {LandingPreview,useEditorNavigation} from '../../landing-preview';
 import type {LandingSector,GallerySector,SectionKind} from '@/lib/landing-backgrounds';
 import './demo-admin.css';
@@ -80,6 +80,12 @@ export default function DemoSitesAdmin(){
  const editorRef=useRef<HTMLElement>(null);
  const [sector,scrollToSector]=useEditorNavigation(editorRef,!loading);
  const previewSelector=(id:string)=>id==='marquee'&&!site.showClientMarquee?'.business-closing':editorSections.find(section=>section[0]===id)?.[2]??'#'+id;
+ useEffect(()=>{
+  const form=editorRef.current;
+  if(!form)return;
+  form.querySelector('[data-editing]')?.removeAttribute('data-editing');
+  form.querySelector('[data-editor-sector="'+CSS.escape(sector)+'"]')?.setAttribute('data-editing','');
+ },[sector]);
  const chooseSector=(id:string)=>{scrollToSector(id);setPreviewTarget(previewSelector(id))};
  useEffect(()=>{
   setSelected(new URLSearchParams(location.search).get('rubro')||defaultDemoSites.demos[0].id);
@@ -135,7 +141,7 @@ export default function DemoSitesAdmin(){
  const addSection=(kind:SectionKind)=>{
   if(site.extraSections.length>=12)return;
   const id='extra-'+crypto.randomUUID();
-  patch({extraSections:[...site.extraSections,{id,title:'',text:'',image:'',kind,cards:kind==='icons'?[{icon:'check',title:'',text:''}]:[]}]});
+  patch({extraSections:[...site.extraSections,{id,title:'',text:'',image:'',kind,entries:kind==='faq'||kind==='stats'||kind==='testimonials'?[{title:'',text:''}]:[],cards:kind==='icons'?[{icon:'check',title:'',text:''}]:[]}]});
   chooseSector(id);
  };
  const background=(id:LandingSector)=><BackgroundControls
@@ -164,46 +170,46 @@ export default function DemoSitesAdmin(){
    <header><h1>Editor del sitio web</h1><button onClick={save} disabled={saving||loadFailed}>{saving?'Guardando…':'Guardar y publicar'}</button></header>
    {notice&&<p className="demo-editor-notice" role="status">{notice}</p>}
    <button className="landing-preview-open" type="button" onClick={()=>setShowPreview(true)}>Ver vista previa</button>
-   <article className="landing-studio-card" data-editor-sector="header"><h2>Marca y navegación</h2>{background('header')}<div className="demo-editor-fields">
+   <article className="landing-studio-card" data-editor-sector="header"><h2>Marca y navegación</h2>{styleEditor('header')}{background('header')}<div className="demo-editor-fields">
      {brandFields.filter(([key])=>['brand','brandLine','contactCta'].includes(key)).map(([key,label])=><Field key={key} label={label} value={site[key]} onChange={value=>patch({[key]:value})}/>)}
      <label><span>Color principal</span><input type="color" value={site.accent} onChange={event=>patch({accent:event.target.value})}/></label>
      <label><span>Color oscuro</span><input type="color" value={site.dark} onChange={event=>patch({dark:event.target.value})}/></label>
-   </div>{styleEditor('header')}</article>
-   <article className="landing-studio-card" data-editor-sector="cover"><h2>Contenido de portada</h2>{background('cover')}<div className="demo-editor-fields">
+   </div></article>
+   <article className="landing-studio-card" data-editor-sector="cover"><h2>Contenido de portada</h2>{styleEditor('cover')}{background('cover')}<div className="demo-editor-fields">
      {brandFields.filter(([key])=>!['brand','brandLine','contactCta'].includes(key)).map(([key,label])=><Field key={key} label={label} value={site[key]} area={key==='copy'||key==='title'} onChange={value=>patch({[key]:value})}/>)}
      <Photo label="Imagen de portada" value={site.image} onChange={image=>patch({image})}/>
-   </div>{styleEditor('cover')}{galleryEditor('cover',site.image)}</article>
-   <article className="landing-studio-card" data-editor-sector="highlights"><h2>Destacados de portada</h2>{background('highlights')}<Points label="Destacado" items={site.pillars} onChange={pillars=>patch({pillars})}/>{styleEditor('highlights')}</article>
-   <article className="landing-studio-card" data-editor-sector="about"><h2>Presentación</h2>{background('about')}<div className="demo-editor-fields">
+   </div>{galleryEditor('cover',site.image)}</article>
+   <article className="landing-studio-card" data-editor-sector="highlights"><h2>Destacados de portada</h2>{styleEditor('highlights')}{background('highlights')}<Points label="Destacado" items={site.pillars} onChange={pillars=>patch({pillars})}/></article>
+   <article className="landing-studio-card" data-editor-sector="about"><h2>Presentación</h2>{styleEditor('about')}{background('about')}<div className="demo-editor-fields">
     <Field label="Título" value={site.aboutTitle} onChange={aboutTitle=>patch({aboutTitle})}/>
     <Field label="Texto" value={site.about} area onChange={about=>patch({about})}/>
     <Photo label="Imagen de presentación" value={site.aboutImage} onChange={aboutImage=>patch({aboutImage})}/>
-   </div>{styleEditor('about')}{galleryEditor('about',site.aboutImage)}</article>
-   <article className="landing-studio-card" data-editor-sector="approach"><h2>Pasos de atención</h2>{background('approach')}<div className="demo-editor-fields">
+   </div>{galleryEditor('about',site.aboutImage)}</article>
+   <article className="landing-studio-card" data-editor-sector="approach"><h2>Pasos de atención</h2>{styleEditor('approach')}{background('approach')}<div className="demo-editor-fields">
     <Field label="Título" value={site.processTitle} onChange={processTitle=>patch({processTitle})}/>
     {Array.from({length:3},(_,index)=><Field key={index} label={`Paso ${index+1}`} value={site.steps[index]||''} onChange={value=>patch({steps:Array.from({length:3},(_,i)=>i===index?value:site.steps[i]||'')})}/>)}
     <Photo label="Imagen de pasos de atención" value={site.processImage} onChange={processImage=>patch({processImage})}/>
-   </div>{styleEditor('approach')}{galleryEditor('approach',site.processImage)}</article>
-   <article className="landing-studio-card" data-editor-sector="services"><h2>Tarjetas y servicios</h2>{background('services')}
+   </div>{galleryEditor('approach',site.processImage)}</article>
+   <article className="landing-studio-card" data-editor-sector="services"><h2>Tarjetas y servicios</h2>{styleEditor('services')}{background('services')}
     <div className="demo-editor-fields">{sectionFields.map(([key,label])=><Field key={key} label={label} value={site[key]} onChange={value=>patch({[key]:value})}/>)}</div>
     <div className="demo-editor-cards">{site.cards.map((item,index)=><fieldset key={index}><legend>Tarjeta {index+1}</legend>
-     <Field label="Icono" value={item[0]} onChange={value=>card(index,0,value)}/>
+     <IconPicker value={item[0]} onChange={value=>card(index,0,value)}/>
      <Field label="Título" value={item[1]} onChange={value=>card(index,1,value)}/>
      <Field label="Descripción" value={item[2]} area onChange={value=>card(index,2,value)}/>
     </fieldset>)}</div>
-   {styleEditor('services')}</article>
-   <article className="landing-studio-card" data-editor-sector="benefits"><h2>Beneficios</h2>{background('benefits')}<div className="demo-editor-fields">
+   </article>
+   <article className="landing-studio-card" data-editor-sector="benefits"><h2>Beneficios</h2>{styleEditor('benefits')}{background('benefits')}<div className="demo-editor-fields">
     <Field label="Título de beneficios" value={site.whyTitle} onChange={whyTitle=>patch({whyTitle})}/>
     <Field label="Introducción" value={site.whyIntro} area onChange={whyIntro=>patch({whyIntro})}/>
     <Photo label="Imagen de beneficios" value={site.whyImage} onChange={whyImage=>patch({whyImage})}/>
-   </div><Points label="Beneficio" items={site.reasons} onChange={reasons=>patch({reasons})}/>{styleEditor('benefits')}{galleryEditor('benefits',site.whyImage)}</article>
-   <article className="landing-studio-card" data-editor-sector="closing"><h2>Cierre</h2>{background('closing')}<div className="demo-editor-fields">
+   </div><Points label="Beneficio" items={site.reasons} onChange={reasons=>patch({reasons})}/>{galleryEditor('benefits',site.whyImage)}</article>
+   <article className="landing-studio-card" data-editor-sector="closing"><h2>Cierre</h2>{styleEditor('closing')}{background('closing')}<div className="demo-editor-fields">
     <Field label="Título" value={site.closingTitle} onChange={closingTitle=>patch({closingTitle})}/>
     <Field label="Texto" value={site.closingCopy} area onChange={closingCopy=>patch({closingCopy})}/>
     <Photo label="Imagen de cierre" value={site.closingImage} onChange={closingImage=>patch({closingImage})}/>
-   </div>{styleEditor('closing')}{galleryEditor('closing',site.closingImage)}</article>
+   </div>{galleryEditor('closing',site.closingImage)}</article>
    {site.extraSections.map(item=><article className="landing-studio-card" data-editor-sector={item.id} key={site.id+item.id}><ExtraSectionEditor item={item} items={site.extraSections} onChange={extraSections=>patch({extraSections})} onRemove={()=>chooseSector('closing')} uploadFile={uploadFile} uploadImage={onChange=><Photo label="Imagen de la sección" value={item.image} onChange={onChange}/>} /></article>)}
-   <article className="landing-studio-card" data-editor-sector="marquee"><h2>Marquesina</h2>{background('marquee')}
+   <article className="landing-studio-card" data-editor-sector="marquee"><h2>Marquesina</h2>{styleEditor('marquee')}{background('marquee')}
     <label className="demo-editor-toggle"><input type="checkbox" checked={site.showClientMarquee} onChange={event=>patch({showClientMarquee:event.target.checked})}/> Mostrar marquesina</label>
     <div className="demo-editor-fields">
      <Field label="Título de la marquesina" value={site.marqueeTitle} onChange={marqueeTitle=>patch({marqueeTitle})}/>
@@ -214,10 +220,10 @@ export default function DemoSitesAdmin(){
      </div>)}
      {site.clientLogos.length<20&&<button type="button" onClick={()=>patch({clientLogos:[...site.clientLogos,'']})}>Añadir logo</button>}
     </div>
-   {styleEditor('marquee')}</article>
-   <article className="landing-studio-card" data-editor-sector="contact"><h2>Contacto</h2>{background('contact')}<div className="demo-editor-fields">
+   </article>
+   <article className="landing-studio-card" data-editor-sector="contact"><h2>Contacto</h2>{styleEditor('contact')}{background('contact')}<div className="demo-editor-fields">
     {contactFields.map(([key,label])=><Field key={key} label={label} value={site[key]} onChange={value=>patch({[key]:value})}/>)}
-   </div>{styleEditor('contact')}</article>
+   </div></article>
    <article className="landing-studio-card" data-editor-sector="catalog"><h2>Botón de catálogo</h2>
     <label className="demo-editor-toggle"><input type="checkbox" checked={site.showCatalogButton} onChange={event=>patch({showCatalogButton:event.target.checked})}/> Mostrar botón «Ver catálogo»</label>
     <div className="demo-editor-fields"><Field label="Enlace del catálogo" url value={site.catalogUrl} onChange={catalogUrl=>patch({catalogUrl})}/></div>

@@ -69,10 +69,10 @@ export function LandingPreview({children,target,publicHref,expanded,onExpand,sit
  const rootRef=useRef<HTMLElement|null>(null);
  const [root,setRoot]=useState<HTMLElement|null>(null);
  const [mode,setMode]=useState<'desktop'|'mobile'>('desktop');
- const [available,setAvailable]=useState(0);
+ const [available,setAvailable]=useState({width:0,height:0});
  const width=mode==='desktop'?1440:390;
- const height=mode==='desktop'?900:844;
- const scale=Math.min(1,available/width);
+ const scale=mode==='desktop'?Math.min(1,available.width/width):Math.min(1,available.width/width,available.height/844);
+ const height=mode==='mobile'?844:Math.max(900,Math.floor(available.height/(scale||1)));
  const prepare=useCallback(()=>{
   const doc=iframe.current?.contentDocument;
   const mount=doc?.getElementById('landing-preview-root');
@@ -89,7 +89,7 @@ export function LandingPreview({children,target,publicHref,expanded,onExpand,sit
  useEffect(()=>{
   const element=stage.current;
   if(!element)return;
-  const observer=new ResizeObserver(entries=>setAvailable(entries[0].contentRect.width));
+  const observer=new ResizeObserver(([entry])=>setAvailable({width:entry.contentRect.width,height:entry.contentRect.height}));
   observer.observe(element);
   return()=>observer.disconnect();
  },[]);
@@ -106,7 +106,7 @@ export function LandingPreview({children,target,publicHref,expanded,onExpand,sit
   let cancelled=false;
   void fonts?.ready.then(()=>{if(!cancelled)scroll()});
   return()=>{cancelled=true;cancelAnimationFrame(frame)};
- },[expanded,mode,root,siteKey,target]);
+ },[expanded,mode,root,siteKey,target,height]);
  useEffect(()=>{
   if(!root)return;
   const protectLinks=(event:MouseEvent)=>{
@@ -134,13 +134,14 @@ export function LandingPreview({children,target,publicHref,expanded,onExpand,sit
  },[expanded,onExpand,root]);
  return <aside id="landing-live-preview" className={'landing-real-preview'+(expanded?' is-expanded':'')} aria-label="Vista previa en vivo">
   <header>
-   <div><strong>Vista previa en vivo</strong><a href={publicHref} target="_blank" rel="noreferrer">Abrir sitio ↗</a></div>
+   <strong>Vista previa en vivo</strong>
    <div className="landing-preview-toolbar">
     <div role="group" aria-label="Tamaño de pantalla">
      <button type="button" aria-pressed={mode==='desktop'} onClick={()=>setMode('desktop')}>Escritorio</button>
      <button type="button" aria-pressed={mode==='mobile'} onClick={()=>setMode('mobile')}>Celular</button>
     </div>
     <button ref={expandButton} type="button" aria-expanded={expanded} onClick={()=>onExpand(!expanded)}>{expanded?'Cerrar':'Ampliar'}</button>
+    <a href={publicHref} target="_blank" rel="noreferrer">Abrir ↗</a>
    </div>
   </header>
   <div className="landing-real-preview-stage" ref={stage}>

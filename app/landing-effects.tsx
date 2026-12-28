@@ -3,7 +3,7 @@
 import {useEffect,useRef,type CSSProperties} from 'react';
 import {Icon} from './landing-icons';
 import {LandingGallery} from './landing-gallery';
-import {landingTextProps,sectorBackgroundStyle,type ExtraLandingSection} from '@/lib/landing-backgrounds';
+import {landingButtonUrl,landingTextProps,sectorBackgroundStyle,type ExtraLandingSection} from '@/lib/landing-backgrounds';
 import './landing-extra.css';
 
 export function useLandingReveal<T extends HTMLElement=HTMLElement>(textSelector:string,imageSelector:string,preview=false,extraCount=0){
@@ -67,16 +67,28 @@ export function ClientMarquee({logos,names=[],preview=false,title='EMPRESAS QUE 
 }
 
 export function ExtraLandingSections({sections,preview=false}:{sections:ExtraLandingSection[];preview?:boolean}){
- return <>{sections.map(({id,title,text,image,background,kind='split',gallery,cards=[],textStyle})=>{
-  const photos=kind!=='icons'&&(gallery?.images.length||(kind==='split'&&image));
-  if(!preview&&!title.trim()&&!text.trim()&&!photos&&!(kind==='icons'&&cards.length))return null;
+ return <>{sections.map(({id,title,text,image,background,kind='split',gallery,cards=[],entries=[],buttonLabel,buttonUrl,textStyle})=>{
+  const photos=(kind==='split'||kind==='gallery')&&(gallery?.images.length||(kind==='split'&&image));
+  const href=kind==='cta'?landingButtonUrl(buttonUrl):'';
+  const rows=(kind==='faq'||kind==='stats'||kind==='testimonials')?entries.filter(entry=>entry.title.trim()||entry.text.trim()):[];
+  const visibleCards=kind==='icons'?cards.filter(card=>preview||card.title.trim()||card.text.trim()):[];
+  if(!preview&&!title.trim()&&!text.trim()&&!photos&&!rows.length&&!visibleCards.length&&!(href&&buttonLabel))return null;
   const type=landingTextProps(textStyle);
   return <section id={id} className={'landing-extra-section landing-extra-'+kind+(kind==='split'&&photos?' with-image':'')} key={id}
    {...type} style={{...sectorBackgroundStyle(background),...type.style} as CSSProperties}>
-   {(title||text||preview)&&<div className="landing-extra-copy">{(title||preview)&&<h2>{title||'Nueva sección'}</h2>}{text&&<p>{text}</p>}</div>}
+   {(title||text||preview||(href&&buttonLabel))&&<div className="landing-extra-copy">{(title||preview)&&<h2>{title||'Nueva sección'}</h2>}{text&&<p>{text}</p>}{href&&buttonLabel&&<a className="landing-extra-cta-link" href={href}>{buttonLabel} <span aria-hidden="true">→</span></a>}</div>}
    {photos? <LandingGallery gallery={gallery} original={kind==='split'?image:undefined}/>:null}
-   {kind==='icons'&&cards.length>0&&<div className="landing-extra-icon-grid">
-    {cards.map((card,index)=><article key={index}><i><Icon name={card.icon}/></i>{card.title&&<h3>{card.title}</h3>}{card.text&&<p>{card.text}</p>}</article>)}
+   {visibleCards.length>0&&<div className="landing-extra-icon-grid">
+    {visibleCards.map((card,index)=><article key={index}><i><Icon name={card.icon}/></i>{card.title&&<h3>{card.title}</h3>}{card.text&&<p>{card.text}</p>}</article>)}
+   </div>}
+   {kind==='faq'&&rows.length>0&&<div className="landing-extra-faq">
+    {rows.map(({title,text},index)=><details key={index}><summary>{title||'Pregunta '+(index+1)}</summary><p>{text}</p></details>)}
+   </div>}
+   {kind==='stats'&&rows.length>0&&<dl className="landing-extra-entries">
+    {rows.map(({title,text},index)=><div key={index}><dt>{title}</dt><dd>{text}</dd></div>)}
+   </dl>}
+   {kind==='testimonials'&&rows.length>0&&<div className="landing-extra-entries">
+    {rows.map(({title,text},index)=><figure key={index}><blockquote>{text}</blockquote><figcaption>{title}</figcaption></figure>)}
    </div>}
   </section>;
  })}</>;

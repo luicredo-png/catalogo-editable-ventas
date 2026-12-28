@@ -10,14 +10,23 @@ export const gallerySectors = ['cover','about','approach','benefits','closing'] 
 export type GallerySector = typeof gallerySectors[number];
 export type LandingTextStyles = Partial<Record<LandingSector,LandingTextStyle>>;
 export type LandingGalleries = Partial<Record<GallerySector,LandingGallery>>;
-export const sectionKinds = {split:'Texto e imagen',gallery:'Galería de fotos',icons:'Tarjetas con iconos'} as const;
+export const sectionKinds = {split:'Texto e imagen',gallery:'Galería de fotos',icons:'Tarjetas con iconos',text:'Texto destacado',cta:'Botón de contacto',faq:'Preguntas frecuentes',stats:'Cifras destacadas',testimonials:'Testimonios'} as const;
 export type SectionKind = keyof typeof sectionKinds;
-export const landingIconNames = {ledger:'Documento',chart:'Gráfico',growth:'Crecimiento',shield:'Escudo',balance:'Balanza',people:'Equipo',briefcase:'Maletín',target:'Objetivo',folder:'Carpeta',calculator:'Calculadora',check:'Confirmación',building:'Empresa',clock:'Tiempo',star:'Estrella',pin:'Ubicación',heart:'Corazón'} as const;
+export const landingIconNames = {ledger:'Documento',chart:'Gráfico',growth:'Crecimiento',shield:'Escudo',balance:'Balanza',people:'Equipo',briefcase:'Maletín',target:'Objetivo',folder:'Carpeta',calculator:'Calculadora',check:'Confirmación',building:'Empresa',clock:'Tiempo',star:'Estrella',pin:'Ubicación',heart:'Corazón',
+ camera:'Cámara',image:'Imagen',video:'Video',globe:'Sitio web',phone:'Teléfono',mail:'Correo',chat:'Conversación',calendar:'Calendario',
+ home:'Casa',store:'Tienda',key:'Llave',truck:'Envío',bag:'Bolsa',cart:'Carrito',tag:'Etiqueta',gift:'Regalo',
+ wallet:'Billetera',coins:'Monedas',card:'Tarjeta',award:'Premio',lock:'Candado',bookmark:'Marcador',sparkles:'Destellos',bolt:'Energía',
+ medical:'Salud',tooth:'Odontología',book:'Libro',cap:'Educación',tool:'Herramienta',leaf:'Naturaleza',coffee:'Café',compass:'Orientación',
+ } as const;
 export type LandingIconKey = keyof typeof landingIconNames;
+export function landingIconKey(value:unknown):LandingIconKey|undefined{
+ return typeof value==='string'&&Object.hasOwn(landingIconNames,value)?value as LandingIconKey:undefined;
+}
 export type LandingIconCard = {icon:LandingIconKey; title:string; text:string};
 export type ExtraLandingSection = {
  id:string; title:string; text:string; image:string; kind?:SectionKind;
  background?:SectorBackground; textStyle?:LandingTextStyle; gallery?:LandingGallery; cards?:LandingIconCard[];
+ entries?:{title:string;text:string}[]; buttonLabel?:string; buttonUrl?:string;
 };
 
 const read = (value:unknown,max:number) => typeof value==='string'?value.slice(0,max):'';
@@ -95,6 +104,16 @@ export function sectorBackgroundStyle(background:SectorBackground|undefined, ima
  return {backgroundColor:first,backgroundImage:mode==='gradient'?`linear-gradient(${angle}deg,${first},${second})`:'none'};
 }
 
+export function landingButtonUrl(value:unknown){
+ const input=read(value,1200).trim();
+ if(/[\\\x00-\x1f]/.test(input))return '';
+ if(/^\/(?!\/)/.test(input))return input;
+ try{
+  const url=new URL(input);
+  return (url.protocol==='https:'||url.protocol==='http:')&&url.hostname?url.href:'';
+ }catch{return '';}
+}
+
 export function normalizeExtraLandingSections(value:unknown):ExtraLandingSection[]{
  if(!Array.isArray(value))return [];
  const sections:ExtraLandingSection[]=[];
@@ -102,16 +121,21 @@ export function normalizeExtraLandingSections(value:unknown):ExtraLandingSection
  for(const item of value.slice(0,12)){
   if(!item||typeof item!=='object'||typeof item.id!=='string'||!/^extra-[a-z\d-]{1,50}$/.test(item.id)||ids.has(item.id))continue;
   ids.add(item.id);
-  const kind:SectionKind=item.kind==='icons'||item.kind==='gallery'?item.kind:'split';
+  const kind=typeof item.kind==='string'&&Object.hasOwn(sectionKinds,item.kind)?item.kind as SectionKind:'split';
   const cards=(Array.isArray(item.cards)?item.cards.slice(0,8):[]).map((value:unknown)=>{
    const card=asRecord(value);
-   const icon=typeof card.icon==='string'&&Object.hasOwn(landingIconNames,card.icon)?card.icon as LandingIconKey:'check';
+   const icon=landingIconKey(card.icon)??'check';
    return {icon,title:read(card.title,130),text:read(card.text,500)};
   });
   sections.push({
    id:item.id, title:read(item.title,130), text:read(item.text,1200), image:readImage(item.image), kind,
    background:normalizeLandingBackgrounds({about:item.background}).about,
    textStyle:normalizeTextStyle(item.textStyle), gallery:normalizeGallery(item.gallery), cards,
+   entries:(Array.isArray(item.entries)?item.entries.slice(0,8):[]).map((value:unknown)=>{
+    const entry=asRecord(value);
+    return {title:read(entry.title,130),text:read(entry.text,500)};
+   }),
+   buttonLabel:read(item.buttonLabel,70), buttonUrl:landingButtonUrl(item.buttonUrl),
   });
  }
  return sections;

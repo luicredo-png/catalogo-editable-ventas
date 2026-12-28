@@ -1,4 +1,4 @@
-import {normalizeLandingBackgrounds,normalizeLandingGalleries,normalizeLandingTextStyles,type LandingGalleries,type LandingTextStyles,normalizeExtraLandingSections,type ExtraLandingSection,type LandingBackgrounds} from './landing-backgrounds';
+import {landingIconKey,normalizeLandingBackgrounds,normalizeLandingGalleries,normalizeLandingTextStyles,type LandingGalleries,type LandingTextStyles,normalizeExtraLandingSections,type ExtraLandingSection,type LandingBackgrounds} from './landing-backgrounds';
 import {normalizeCatalogUrl} from './accounting-landing';
 import {demoSections} from './demo-sections';
 
@@ -290,7 +290,7 @@ export function normalizeDemoSites(value:unknown):DemoSitesContent{
   const cards=base.cards.map((card,i):DemoCard=>{
    if(Array.isArray(legacyAreas[i]))return [card[0],txt(legacyAreas[i][0],card[1],100),txt(legacyAreas[i][1],card[2],260)];
    const next=Array.isArray(incomingCards[i])?incomingCards[i]:[];
-   return [txt(next[0],card[0],10),txt(next[1],card[1],100),txt(next[2],card[2],260)];
+   return [landingIconKey(next[0])??txt(next[0],card[0],10),txt(next[1],card[1],100),txt(next[2],card[2],260)];
   });
   return {
    ...base,cards,brand:txt(item.brand,base.brand,80),brandLine:txt(item.brandLine,base.brandLine,100),

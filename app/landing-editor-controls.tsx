@@ -2,7 +2,7 @@
 
 import {useEffect,useId,useRef,useState,type ChangeEvent} from 'react';
 import {accountingDemoId,accountingDemoLabel,defaultDemoSites} from '@/lib/demo-sites';
-import {landingFontNames,landingIconNames,sectionKinds,sectorBackgroundStyle,type ExtraLandingSection,type LandingGallery,type LandingIconKey,type LandingTextStyle,type SectionKind,type SectorBackground} from '@/lib/landing-backgrounds';
+import {landingButtonUrl,landingFontNames,landingIconKey,landingIconNames,sectionKinds,sectorBackgroundStyle,type ExtraLandingSection,type LandingGallery,type LandingIconKey,type LandingTextStyle,type SectionKind,type SectorBackground} from '@/lib/landing-backgrounds';
 import {Icon} from './landing-icons';
 import './landing-editor-controls.css';
 import './landing-studio.css';
@@ -69,8 +69,8 @@ export function BackgroundControls({value,onChange,first='#091427',second='#2437
 }
 
 export function TextStyleControls({value={},onChange}:{value?:LandingTextStyle;onChange:(value:LandingTextStyle)=>void}){
- return <details className="landing-design-controls">
-  <summary>Color y tipografía</summary>
+ return <fieldset className="landing-design-controls">
+  <legend>Color y tipografía</legend>
   <div className="landing-design-fields">
    {([['headingFont','Fuente de los títulos'],['font','Fuente del texto']] as const).map(([key,label])=><label key={key}>
     <span>{label}</span>
@@ -80,13 +80,11 @@ export function TextStyleControls({value={},onChange}:{value?:LandingTextStyle;o
     </select>
    </label>)}
    {([['headingColor','Color de los títulos'],['color','Color del texto']] as const).map(([key,label])=><div key={key}>
-    {value[key]?<>
-     <ColorControl label={label} value={value[key]} onChange={color=>onChange({...value,[key]:color})}/>
-     <button type="button" className="landing-quiet-button" onClick={()=>onChange({...value,[key]:undefined})}>Restaurar {label.toLowerCase()}</button>
-    </>:<button type="button" className="landing-quiet-button" onClick={()=>onChange({...value,[key]:'#ffffff'})}>Elegir {label.toLowerCase()}</button>}
+    <ColorControl label={label} value={value[key]??'#ffffff'} onChange={color=>onChange({...value,[key]:color})}/>
+    {value[key]?<button type="button" className="landing-quiet-button" onClick={()=>onChange({...value,[key]:undefined})}>Restaurar color original</button>:<small>Color original</small>}
    </div>)}
   </div>
- </details>;
+ </fieldset>;
 }
 
 export function GalleryEditor({value,onChange,upload,original}:{
@@ -136,8 +134,33 @@ export function GalleryEditor({value,onChange,upload,original}:{
 }
 
 const types=Object.entries(sectionKinds) as [SectionKind,string][];
-const typeDetails={split:'Texto al lado de una foto, como Nosotros.',gallery:'Fotos a gran formato con transiciones y controles.',icons:'Una cuadrícula para mostrar servicios, ventajas o pasos.'};
-const typeIcons={split:'ledger',gallery:'folder',icons:'star'};
+const typeDetails:Record<SectionKind,string>={split:'Texto junto a una foto.',gallery:'Fotos con transiciones.',icons:'Servicios o ventajas en tarjetas.',text:'Un mensaje breve a toda la anchura.',cta:'Una invitación con botón y enlace.',faq:'Respuestas que se abren al pulsar.',stats:'Números y resultados de tu negocio.',testimonials:'Opiniones de tus clientes.'};
+const typeIcons:Record<SectionKind,LandingIconKey>={split:'ledger',gallery:'image',icons:'star',text:'book',cta:'phone',faq:'chat',stats:'chart',testimonials:'heart'};
+
+export function IconPicker({value,onChange}:{value:string;onChange:(value:LandingIconKey)=>void}){
+ const dialog=useRef<HTMLDialogElement>(null);
+ const search=useRef<HTMLInputElement>(null);
+ const title=useId();
+ const [query,setQuery]=useState('');
+ const selected=landingIconKey(value);
+ const plain=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const icons=(Object.entries(landingIconNames) as [LandingIconKey,string][]).filter(([key,label])=>plain(label+' '+key).includes(plain(query.trim())));
+ return <div className="landing-icon-picker">
+  <span>Icono</span>
+  <button type="button" className="landing-icon-trigger" aria-haspopup="dialog" onClick={()=>{setQuery('');dialog.current?.showModal();search.current?.focus()}}>
+   {selected?<Icon name={selected}/>:value&&<span aria-hidden="true">{value}</span>}
+   <span>{selected?landingIconNames[selected]:value?'Icono actual':'Sin icono'}</span><strong>Elegir icono</strong>
+  </button>
+  <dialog ref={dialog} className="landing-section-dialog landing-icon-dialog" aria-labelledby={title}>
+   <header><h2 id={title}>Elegir icono</h2><button type="button" className="landing-quiet-button" aria-label="Cerrar" onClick={()=>dialog.current?.close()}>×</button></header>
+   <input ref={search} type="search" aria-label="Buscar icono" placeholder="Busca por nombre" value={query} onChange={event=>setQuery(event.target.value)}/>
+   <div className="landing-icon-options" role="group" aria-label="Iconos disponibles">
+    {icons.map(([icon,label])=><button key={icon} type="button" aria-pressed={selected===icon} onClick={()=>{onChange(icon);dialog.current?.close()}}><Icon name={icon}/><span>{label}</span></button>)}
+   </div>
+   {!icons.length&&<p role="status">No se encontraron iconos.</p>}
+  </dialog>
+ </div>;
+}
 
 export function ExtraSectionsMenu({items,selected,onSelect,onAdd}:{
  items:ExtraLandingSection[];selected:string;onSelect:(id:string)=>void;onAdd:(kind:SectionKind)=>void;
@@ -163,6 +186,8 @@ export function ExtraSectionEditor({item,items,onChange,onRemove,uploadImage,upl
  const index=items.findIndex(section=>section.id===item.id);
  const kind=item.kind??'split';
  const cards=item.cards??[];
+ const entries=item.entries??[];
+ const entryLabels=kind==='faq'?['Pregunta','Respuesta']:kind==='stats'?['Cifra','Descripción de la cifra']:['Nombre','Testimonio'];
  const latest=useRef({items,onChange});
  latest.current={items,onChange};
  const update=(values:Partial<ExtraLandingSection>)=>{
@@ -180,6 +205,7 @@ export function ExtraSectionEditor({item,items,onChange,onRemove,uploadImage,upl
  return <div className="landing-extra-editor">
   <h2>{item.title||sectionKinds[kind]}</h2>
   <label><span>Tipo de sección</span><select value={kind} onChange={event=>update({kind:event.target.value as SectionKind})}>{types.map(([id,title])=><option key={id} value={id}>{title}</option>)}</select></label>
+  <TextStyleControls value={item.textStyle} onChange={textStyle=>update({textStyle})}/>
   <div className="landing-extra-fields">
    <label><span>Título</span><input maxLength={130} value={item.title} onChange={event=>update({title:event.target.value})}/></label>
    <label><span>Texto</span><textarea rows={3} maxLength={1200} value={item.text} onChange={event=>update({text:event.target.value})}/></label>
@@ -187,20 +213,30 @@ export function ExtraSectionEditor({item,items,onChange,onRemove,uploadImage,upl
     {uploadImage(image=>update({image}))}
     {item.image&&<button type="button" onClick={()=>update({image:''})}>Quitar imagen principal</button>}
    </>}
-   {kind!=='icons'&&<GalleryEditor value={item.gallery} original={kind==='split'?item.image:undefined} onChange={gallery=>update({gallery})} upload={uploadFile}/>}
+   {(kind==='split'||kind==='gallery')&&<GalleryEditor value={item.gallery} original={kind==='split'?item.image:undefined} onChange={gallery=>update({gallery})} upload={uploadFile}/>}
+   {kind==='cta'&&<>
+    <label><span>Texto del botón</span><input maxLength={70} value={item.buttonLabel??''} onChange={event=>update({buttonLabel:event.target.value})}/></label>
+    <label><span>Enlace del botón</span><input inputMode="url" maxLength={1200} placeholder="https://wa.me/51999999999" value={item.buttonUrl??''} onChange={event=>update({buttonUrl:event.target.value})}/></label>
+    {item.buttonUrl&&!landingButtonUrl(item.buttonUrl)&&<small role="status">Escribe un enlace válido que empiece con https://.</small>}
+   </>}
+   {(kind==='faq'||kind==='stats'||kind==='testimonials')&&<div className="landing-icon-cards">
+    {entries.map((entry,index)=>{
+     const change=(part:'title'|'text',value:string)=>update({entries:entries.map((candidate,position)=>position===index?{...candidate,[part]:value}:candidate)});
+     return <fieldset className="landing-icon-card-editor" key={index}>
+      <legend>{entryLabels[0]} {index+1}</legend>
+      <label><span>{entryLabels[0]}</span><input maxLength={130} value={entry.title} onChange={event=>change('title',event.target.value)}/></label>
+      <label><span>{entryLabels[1]}</span><textarea maxLength={500} rows={2} value={entry.text} onChange={event=>change('text',event.target.value)}/></label>
+      <button type="button" className="landing-quiet-button" onClick={()=>update({entries:entries.filter((_,position)=>position!==index)})}>Quitar</button>
+     </fieldset>;
+    })}
+    <button type="button" className="landing-quiet-button" disabled={entries.length>=8} onClick={()=>update({entries:[...entries,{title:'',text:''}]})}>+ Agregar {entryLabels[0].toLowerCase()}</button>
+   </div>}
    {kind==='icons'&&<div className="landing-icon-cards">
     {cards.map((card,index)=>{
      const change=(values:Partial<typeof card>)=>update({cards:cards.map((candidate,position)=>position===index?{...candidate,...values}:candidate)});
      return <fieldset className="landing-icon-card-editor" key={index}>
       <legend>Tarjeta {index+1}</legend>
-      <details>
-       <summary><Icon name={card.icon}/> {landingIconNames[card.icon]} · Cambiar icono</summary>
-       <div className="landing-icon-options" role="group" aria-label={'Icono de la tarjeta '+(index+1)}>
-        {(Object.entries(landingIconNames) as [LandingIconKey,string][]).map(([icon,label])=><button key={icon} type="button" aria-pressed={card.icon===icon} onClick={event=>{change({icon});const details=event.currentTarget.closest('details');if(details){details.open=false;details.querySelector('summary')?.focus()}}}>
-         <Icon name={icon}/><span>{label}</span>
-        </button>)}
-       </div>
-      </details>
+      <IconPicker value={card.icon} onChange={icon=>change({icon})}/>
       <label><span>Título de la tarjeta</span><input maxLength={130} value={card.title} onChange={event=>change({title:event.target.value})}/></label>
       <label><span>Descripción de la tarjeta</span><textarea maxLength={500} rows={2} value={card.text} onChange={event=>change({text:event.target.value})}/></label>
       <button type="button" className="landing-quiet-button" onClick={()=>update({cards:cards.filter((_,position)=>position!==index)})}>Quitar tarjeta</button>
@@ -209,7 +245,6 @@ export function ExtraSectionEditor({item,items,onChange,onRemove,uploadImage,upl
     <button type="button" className="landing-quiet-button" disabled={cards.length>=8} onClick={()=>update({cards:[...cards,{icon:'check',title:'',text:''}]})}>+ Agregar tarjeta</button>
    </div>}
   </div>
-  <TextStyleControls value={item.textStyle} onChange={textStyle=>update({textStyle})}/>
   <BackgroundControls value={item.background} onChange={background=>update({background})}/>
   <div className="landing-extra-actions">
    <button type="button" disabled={index===0} onClick={()=>move(-1)}>Subir sección</button>
