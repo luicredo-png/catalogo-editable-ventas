@@ -70,7 +70,7 @@ export function LandingPreview({children,target,publicHref,expanded,onExpand,sit
  children:ReactNode;target:string;publicHref:string;expanded:boolean;onExpand:(open:boolean)=>void;siteKey:string;
 }){
  const iframe=useRef<HTMLIFrameElement>(null),stage=useRef<HTMLDivElement>(null),expandButton=useRef<HTMLButtonElement>(null);
- const rootRef=useRef<HTMLElement|null>(null);
+ const rootRef=useRef<HTMLElement|null>(null),outlineRef=useRef<SVGSVGElement>(null);
  const [root,setRoot]=useState<HTMLElement|null>(null);
  const [mode,setMode]=useState<'desktop'|'mobile'>('desktop');
  const [available,setAvailable]=useState({width:0,height:0});
@@ -98,31 +98,61 @@ export function LandingPreview({children,target,publicHref,expanded,onExpand,sit
   return()=>observer.disconnect();
  },[]);
  useEffect(()=>{
-  if(!root)return;
-  const doc=root.ownerDocument;
-  const view=doc.defaultView;
-  if(!view)return;
+  const outline=outlineRef.current;
+  const doc=root?.ownerDocument;
+  const view=doc?.defaultView;
+  if(!root||!outline||!doc||!view)return;
   let highlighted:HTMLElement|null=null;
-  const move=(animate:boolean)=>{
-   const next=root.querySelector<HTMLElement>(target);
-   if(!next)return;
-   if(highlighted!==next){
-    highlighted?.removeAttribute('data-landing-preview-active');
-    highlighted=next;
-    next.setAttribute('data-landing-preview-active','');
-   }
-   const isHeader=['#inicio','.company-nav','.accounting-notice','.accounting-nav'].includes(target);
-   const top=isHeader?0:Math.max(0,view.scrollY+next.getBoundingClientRect().top-12);
-   const smooth=animate&&!view.matchMedia('(prefers-reduced-motion: reduce)').matches;
-   view.scrollTo({top,behavior:smooth?'smooth':'instant'});
+  let frame=0;
+  const draw=()=>{
+   const bounds=highlighted?.getBoundingClientRect();
+   if(!bounds){outline.style.visibility='hidden';return}
+   const right=Math.min(doc.documentElement.clientWidth,bounds.right)-5;
+   const bottom=Math.min(doc.documentElement.clientHeight,bounds.bottom)-5;
+   const left=Math.max(0,bounds.left)+5;
+   const top=Math.max(0,bounds.top)+5;
+   if(right-left<12||bottom-top<12){outline.style.visibility='hidden';return}
+   outline.style.left=left+'px';
+   outline.style.top=top+'px';
+   outline.setAttribute('width',String(right-left));
+   outline.setAttribute('height',String(bottom-top));
+   outline.style.visibility='visible';
   };
-  const frame=view.requestAnimationFrame(()=>move(true));
-  let cancelled=false;
-  if(doc.fonts?.status==='loading')void doc.fonts.ready.then(()=>{if(!cancelled)move(false)});
+  const layout=new ResizeObserver(draw);
+  const findSection=()=>{
+   const next=root.querySelector<HTMLElement>(target);
+   if(next===highlighted)return;
+   if(highlighted){
+    layout.unobserve(highlighted);
+    highlighted.removeAttribute('data-landing-preview-active');
+   }
+   highlighted=next;
+   if(!next){draw();return}
+   next.setAttribute('data-landing-preview-active','');
+   layout.observe(next);
+   const atTop=['#inicio','.company-nav','.accounting-notice','.accounting-nav'].includes(target);
+   const top=atTop?0:Math.max(0,view.scrollY+next.getBoundingClientRect().top-12);
+   view.scrollTo({top,behavior:view.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+   draw();
+  };
+  const updateLayout=()=>{
+   if(frame)return;
+   frame=requestAnimationFrame(()=>{frame=0;findSection();draw()});
+  };
+  const sections=new MutationObserver(updateLayout);
+  sections.observe(root,{childList:true,subtree:true});
+  layout.observe(root);
+  view.addEventListener('scroll',updateLayout,{passive:true});
+  view.addEventListener('resize',updateLayout);
+  findSection();
   return()=>{
-   cancelled=true;
-   view.cancelAnimationFrame(frame);
+   cancelAnimationFrame(frame);
+   sections.disconnect();
+   layout.disconnect();
+   view.removeEventListener('scroll',updateLayout);
+   view.removeEventListener('resize',updateLayout);
    highlighted?.removeAttribute('data-landing-preview-active');
+   outline.style.visibility='hidden';
   };
  },[expanded,mode,root,siteKey,target,height]);
  useEffect(()=>{
@@ -167,6 +197,9 @@ export function LandingPreview({children,target,publicHref,expanded,onExpand,sit
     <iframe ref={iframe} srcDoc={previewDocument} title="Sitio web en vivo" onLoad={prepare} width={width} height={height} style={{transform:'scale('+scale+')'}}/>
    </div>
   </div>
-  {root&&createPortal(children,root)}
+  {root&&createPortal(<>{children}<svg ref={outlineRef} className="landing-preview-outline" aria-hidden="true" focusable="false">
+   <rect className="landing-preview-outline-base" x="0" y="0" rx="8" />
+   <rect className="landing-preview-outline-light" x="0" y="0" rx="8" pathLength="100" />
+  </svg></>,root)}
  </aside>;
 }
