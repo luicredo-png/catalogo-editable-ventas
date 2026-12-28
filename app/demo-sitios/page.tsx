@@ -100,12 +100,15 @@ export function BusinessDemoView({demo,preview=false}:{demo:DemoSite;preview?:bo
 export default function DemoSitios(){
  const [content,setContent]=useState(defaultDemoSites);
  const [accounting,setAccounting]=useState(()=>normalizeAccountingLanding(forchLau));
- const [active,setActive]=useState(defaultDemoSites.demos[0].id);
- const options=[...content.demos,{id:accountingDemoId,label:accountingDemoLabel}];
+ const [active,setActive]=useState(accountingDemoId);
+ const options=[{id:accountingDemoId,label:accountingDemoLabel},...content.demos];
  const demo=content.demos.find(item=>item.id===active)||content.demos[0];
  const isAccounting=active===accountingDemoId;
  useEffect(()=>{
-  const update=()=>setActive(new URLSearchParams(location.search).get('rubro')||defaultDemoSites.demos[0].id);
+  const update=()=>{
+   const rubro=new URLSearchParams(location.search).get('rubro');
+   setActive(rubro&&defaultDemoSites.demos.some(demo=>demo.id===rubro)?rubro:accountingDemoId);
+  };
   update();
   window.addEventListener('popstate',update);
   fetch('/api/demo-sites',{cache:'no-store'}).then(async response=>{

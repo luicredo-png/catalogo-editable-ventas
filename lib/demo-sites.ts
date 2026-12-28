@@ -21,7 +21,7 @@ export type DemoSite = {
 
 export type DemoSitesContent = { demos: DemoSite[]; legalAreas: [string,string][] };
 export const accountingDemoId = 'contable';
-export const accountingDemoLabel = 'Estudio contable';
+export const accountingDemoLabel = 'Estudio Contable';
 
 const photo = (id: string, width: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=82`;
 const contact = {phone:'(+51) 999 999 999', whatsapp:'51999999999', address:'Lima, Perú', email:'',logoImage:'',catalogUrl:'',showCatalogButton:false,backgrounds:{},extraSections:[],textStyles:{},galleries:{}};

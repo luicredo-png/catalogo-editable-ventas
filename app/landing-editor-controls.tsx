@@ -7,7 +7,7 @@ import {Icon} from './landing-icons';
 import './landing-editor-controls.css';
 import './landing-studio.css';
 
-const demoChoices=[...defaultDemoSites.demos,{id:accountingDemoId,label:accountingDemoLabel}];
+const demoChoices=[{id:accountingDemoId,label:accountingDemoLabel},...defaultDemoSites.demos];
 
 export function DemoEditorPicker({selected,onSelect,onLeave}:{
  selected:string;onSelect?:(id:string)=>void;onLeave?:()=>boolean;

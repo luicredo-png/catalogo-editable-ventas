@@ -4,7 +4,7 @@ import { authorize, privateError } from './lib/admin-auth';
 import { CATALOG_CREATOR, WEBSITE_CREATOR, WEBSITE_DOMAIN, isWebsiteCatalog, siteTenantFromHost } from './lib/creator-domains';
 
 export async function middleware(request: NextRequest) {
-  const { pathname, hostname } = new URL(request.url);
+  const { pathname, hostname, searchParams, search } = new URL(request.url);
   const siteRoot=hostname===WEBSITE_DOMAIN||hostname===`www.${WEBSITE_DOMAIN}`;
   const creator=hostname===CATALOG_CREATOR||hostname===WEBSITE_CREATOR;
   const siteTenant=siteTenantFromHost(hostname);
@@ -41,7 +41,18 @@ export async function middleware(request: NextRequest) {
     return admin;
   }
   if (!admin.owner && (pathname.startsWith('/api/tenants') || pathname.startsWith('/api/site-tenants') || pathname.startsWith('/api/inventory') || pathname.startsWith('/inventario'))) return privateError(403, 'owner_required');
-  const response = siteAdminRoot&&!siteCatalogTenant?NextResponse.rewrite(new URL(siteTenant==='demo'?'/demo-sitios/admin':'/estudio-contable/admin',request.url)):NextResponse.next();
+  const demoAdmin = pathname==='/demo-sitios/admin'||(siteAdminRoot&&siteTenant==='demo');
+  let response=NextResponse.next();
+  if(demoAdmin){
+    const demo=searchParams.get('rubro');
+    if(!demo||demo==='contable'){
+      response=NextResponse.rewrite(new URL('/demo-sitios/admin/contabilidad',request.url));
+    }else if(pathname!=='/demo-sitios/admin'){
+      response=NextResponse.rewrite(new URL('/demo-sitios/admin'+search,request.url));
+    }
+  }else if(siteAdminRoot&&!siteCatalogTenant){
+    response=NextResponse.rewrite(new URL('/estudio-contable/admin',request.url));
+  }
   if (creator && pathname === '/') return NextResponse.redirect(new URL('/admin',request.url));
   response.headers.set('Cache-Control', 'private, no-store');
   response.headers.set('Referrer-Policy', 'no-referrer');
