@@ -117,3 +117,14 @@
 .accounting-hero .accounting-preview-catalog-draft{display:inline-flex;align-items:center;min-height:46px;margin:0;padding:0 22px;border:1px dashed #94b6f3;border-radius:4px;color:#e1ebff;font-size:13px;letter-spacing:.04em}
 .landing-catalog-preview-link{margin-top:14px}
 .landing-catalog-preview-link a{color:#1455a6;font-weight:750}
+.accounting-nav>.accounting-brand-with-name{gap:14px;justify-content:flex-start}
+.accounting-nav .accounting-brand-with-name .accounting-logo{flex:none;width:auto;max-width:42%;object-fit:contain}
+.accounting-nav .accounting-brand-with-name .landing-brand-name{
+ font-family:var(--landing-heading-font,var(--font-space),sans-serif);
+ font-size:clamp(18px,2.2vw,30px);line-height:1.1;overflow-wrap:anywhere;
+}
+.logo-led-header .accounting-nav>.accounting-brand-with-name{justify-content:center}
+@media(max-width:680px){
+ .accounting-nav>.accounting-brand-with-name{gap:9px}
+ .accounting-nav .accounting-brand-with-name .landing-brand-name{font-size:17px}
+}

@@ -30,7 +30,7 @@ export function BusinessDemoView({demo,preview=false}:{demo:DemoSite;preview?:bo
   return {...type,style:{...background(sector,image),...type.style} as CSSProperties};
  };
  const theme={'--accent':demo.accent,'--dark':demo.dark} as CSSProperties;
- const brand=<><i>{demo.brand.slice(0,1)}</i><span><strong>{demo.brand}</strong><small>{demo.brandLine}</small></span></>;
+ const brand=<>{demo.logoImage?<img className="company-logo" src={demo.logoImage} alt=""/>:<i aria-hidden="true">{demo.brand.slice(0,1)}</i>}<span><strong className="landing-brand-name">{demo.brand}</strong><small>{demo.brandLine}</small></span></>;
  const heroType=landingTextProps(demo.textStyles.cover) as {style?:CSSProperties};
  const backgroundCover=demo.id==='inmobiliaria';
  const coverGallery=!backgroundCover||demo.backgrounds.cover?.keepImage!==false?demo.galleries.cover:undefined;

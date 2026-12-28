@@ -93,3 +93,6 @@
 [data-landing-type~="text-font"] :is(details,summary,dd,blockquote,figcaption){font-family:var(--section-text-font)!important}
 [data-landing-type~="heading-color"] dt{color:var(--section-heading-color)!important}
 [data-landing-type~="heading-font"] dt{font-family:var(--section-heading-font)!important}
+[data-landing-type~="heading-font"] .landing-brand-name{font-family:var(--section-heading-font)!important}
+[data-landing-type~="heading-color"] .landing-brand-name{color:var(--section-heading-color)!important}
+[data-landing-preview-active]{outline:4px solid #268aff!important;outline-offset:-4px}

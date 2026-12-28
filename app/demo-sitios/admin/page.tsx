@@ -16,7 +16,7 @@ function Field({label,value,onChange,area=false,url=false}:{label:string;value:s
  </label>;
 }
 
-function Photo({label,value,onChange}:{label:string;value:string;onChange:(value:string)=>void}){
+function Photo({label,value,onChange,logo=false}:{label:string;value:string;onChange:(value:string)=>void;logo?:boolean}){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
  async function upload(event:ChangeEvent<HTMLInputElement>){
@@ -31,10 +31,11 @@ function Photo({label,value,onChange}:{label:string;value:string;onChange:(value
    setBusy(false);input.value='';
   }
  }
- return <div className="demo-photo">
+ return <div className={logo?"demo-photo landing-company-logo-field":"demo-photo"}>
   <Field label={label+' (enlace)'} value={value} onChange={onChange}/>
   {value&&<img src={value} alt="Vista previa de la imagen"/>}
-  <label><span>{busy?'Subiendo…':'Subir una imagen'}</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload} disabled={busy}/></label>
+  <label><span>{busy?'Subiendo…':logo?'Subir logo de la empresa':'Subir una imagen'}</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload} disabled={busy}/></label>
+  {logo&&value&&<button type="button" className="landing-quiet-button" disabled={busy} onClick={()=>onChange('')}>Quitar logo</button>}
   {error&&<small role="alert">{error}</small>}
  </div>;
 }
@@ -74,19 +75,12 @@ export default function DemoSitesAdmin(){
  const [loading,setLoading]=useState(true),[loadFailed,setLoadFailed]=useState(false);
  const [saving,setSaving]=useState(false),[notice,setNotice]=useState('');
  const [dirty,setDirty]=useState(false);
- const [showPreview,setShowPreview]=useState(false),[previewTarget,setPreviewTarget]=useState('#inicio');
+ const [showPreview,setShowPreview]=useState(false);
  const [clientLists,setClientLists]=useState<Record<string,string>>({});
  const site=content.demos.find(item=>item.id===selected)||content.demos[0];
  const editorRef=useRef<HTMLElement>(null);
- const [sector,scrollToSector]=useEditorNavigation(editorRef,!loading);
- const previewSelector=(id:string)=>id==='marquee'&&!site.showClientMarquee?'.business-closing':editorSections.find(section=>section[0]===id)?.[2]??'#'+id;
- useEffect(()=>{
-  const form=editorRef.current;
-  if(!form)return;
-  form.querySelector('[data-editing]')?.removeAttribute('data-editing');
-  form.querySelector('[data-editor-sector="'+CSS.escape(sector)+'"]')?.setAttribute('data-editing','');
- },[sector]);
- const chooseSector=(id:string)=>{scrollToSector(id);setPreviewTarget(previewSelector(id))};
+ const [sector,chooseSector,focusSector]=useEditorNavigation(editorRef,!loading);
+ const previewTarget=sector==='marquee'&&!site.showClientMarquee?'.business-closing':editorSections.find(section=>section[0]===sector)?.[2]??(sector?'#'+sector:'#inicio');
  useEffect(()=>{
   setSelected(new URLSearchParams(location.search).get('rubro')||defaultDemoSites.demos[0].id);
   fetch('/api/demo-sites',{cache:'no-store'}).then(async response=>{
@@ -110,10 +104,6 @@ export default function DemoSitesAdmin(){
    const updated:[string,string,string]=[...item];updated[part]=value;
    return updated;
   })});
- }
- function focusPreview(event:React.FocusEvent<HTMLElement>){
-  const card=event.target.closest<HTMLElement>('[data-editor-sector]');
-  if(card?.dataset.editorSector)setPreviewTarget(previewSelector(card.dataset.editorSector));
  }
  async function save(){
   if(loadFailed)return;
@@ -166,12 +156,13 @@ export default function DemoSitesAdmin(){
    </nav>
    <a href={`/demo-sitios?rubro=${site.id}`} target="_blank" rel="noreferrer">Ver demo publicado ↗</a>
   </aside>
-  <section ref={editorRef} className="demo-editor-form landing-studio-form" onFocusCapture={focusPreview}>
+  <section ref={editorRef} className="demo-editor-form landing-studio-form" onFocusCapture={focusSector}>
    <header><h1>Editor del sitio web</h1><button onClick={save} disabled={saving||loadFailed}>{saving?'Guardando…':'Guardar y publicar'}</button></header>
    {notice&&<p className="demo-editor-notice" role="status">{notice}</p>}
    <button className="landing-preview-open" type="button" onClick={()=>setShowPreview(true)}>Ver vista previa</button>
    <article className="landing-studio-card" data-editor-sector="header"><h2>Marca y navegación</h2>{styleEditor('header')}{background('header')}<div className="demo-editor-fields">
      {brandFields.filter(([key])=>['brand','brandLine','contactCta'].includes(key)).map(([key,label])=><Field key={key} label={label} value={site[key]} onChange={value=>patch({[key]:value})}/>)}
+     <Photo key={site.id} label="Logo de la empresa" logo value={site.logoImage} onChange={logoImage=>patch({logoImage})}/>
      <label><span>Color principal</span><input type="color" value={site.accent} onChange={event=>patch({accent:event.target.value})}/></label>
      <label><span>Color oscuro</span><input type="color" value={site.dark} onChange={event=>patch({dark:event.target.value})}/></label>
    </div></article>

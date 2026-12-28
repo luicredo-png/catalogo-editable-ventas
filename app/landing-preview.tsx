@@ -1,6 +1,6 @@
 'use client';
 
-import {useCallback,useEffect,useRef,useState,type ReactNode,type RefObject} from 'react';
+import {useCallback,useEffect,useRef,useState,type FocusEvent,type ReactNode,type RefObject} from 'react';
 import {createPortal} from 'react-dom';
 
 export function useEditorNavigation(form:RefObject<HTMLElement|null>,ready:boolean){
@@ -57,7 +57,11 @@ export function useEditorNavigation(form:RefObject<HTMLElement|null>,ready:boole
    setActive(id);
   });
  },[form]);
- return [active,goTo] as const;
+ const focusSector=useCallback((event:FocusEvent<HTMLElement>)=>{
+  const card=(event.target as HTMLElement).closest<HTMLElement>('[data-editor-sector]');
+  if(card?.dataset.editorSector)setActive(card.dataset.editorSector);
+ },[]);
+ return [active,goTo,focusSector] as const;
 }
 
 const previewDocument='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="landing-preview-root"></div></body></html>';
@@ -96,16 +100,30 @@ export function LandingPreview({children,target,publicHref,expanded,onExpand,sit
  useEffect(()=>{
   if(!root)return;
   const doc=root.ownerDocument;
-  const scroll=()=>{
-   if(['#inicio','.company-nav','.accounting-notice','.accounting-nav'].includes(target)){doc.defaultView?.scrollTo(0,0);return}
-   const element=doc.querySelector(target);
-   if(element&&root.contains(element))element.scrollIntoView({block:'start',behavior:'instant',container:'nearest'} as ScrollIntoViewOptions);
+  const view=doc.defaultView;
+  if(!view)return;
+  let highlighted:HTMLElement|null=null;
+  const move=(animate:boolean)=>{
+   const next=root.querySelector<HTMLElement>(target);
+   if(!next)return;
+   if(highlighted!==next){
+    highlighted?.removeAttribute('data-landing-preview-active');
+    highlighted=next;
+    next.setAttribute('data-landing-preview-active','');
+   }
+   const isHeader=['#inicio','.company-nav','.accounting-notice','.accounting-nav'].includes(target);
+   const top=isHeader?0:Math.max(0,view.scrollY+next.getBoundingClientRect().top-12);
+   const smooth=animate&&!view.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   view.scrollTo({top,behavior:smooth?'smooth':'instant'});
   };
-  const frame=requestAnimationFrame(scroll);
-  const fonts=doc.fonts;
+  const frame=view.requestAnimationFrame(()=>move(true));
   let cancelled=false;
-  void fonts?.ready.then(()=>{if(!cancelled)scroll()});
-  return()=>{cancelled=true;cancelAnimationFrame(frame)};
+  if(doc.fonts?.status==='loading')void doc.fonts.ready.then(()=>{if(!cancelled)move(false)});
+  return()=>{
+   cancelled=true;
+   view.cancelAnimationFrame(frame);
+   highlighted?.removeAttribute('data-landing-preview-active');
+  };
  },[expanded,mode,root,siteKey,target,height]);
  useEffect(()=>{
   if(!root)return;

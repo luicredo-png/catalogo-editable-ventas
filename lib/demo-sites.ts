@@ -1,4 +1,4 @@
-import {landingIconKey,normalizeLandingBackgrounds,normalizeLandingGalleries,normalizeLandingTextStyles,type LandingGalleries,type LandingTextStyles,normalizeExtraLandingSections,type ExtraLandingSection,type LandingBackgrounds} from './landing-backgrounds';
+import {landingIconKey,normalizeLandingImage,normalizeLandingBackgrounds,normalizeLandingGalleries,normalizeLandingTextStyles,type LandingGalleries,type LandingTextStyles,normalizeExtraLandingSections,type ExtraLandingSection,type LandingBackgrounds} from './landing-backgrounds';
 import {normalizeCatalogUrl} from './accounting-landing';
 import {demoSections} from './demo-sections';
 
@@ -7,7 +7,7 @@ export type DemoPoint = [string, string];
 type SupportedDemo = keyof typeof demoSections;
 
 export type DemoSite = {
- id: string; label: string; brand: string; brandLine: string; tag: string;
+ id: string; label: string; brand: string; brandLine: string; logoImage:string; tag: string;
  title: string; copy: string; cta: string; contactCta: string; actionLabel: string;
  catalogUrl: string; showCatalogButton: boolean; backgrounds: LandingBackgrounds; extraSections:ExtraLandingSection[];textStyles:LandingTextStyles;galleries:LandingGalleries;
  image: string; aboutImage: string; accent: string; dark: string;
@@ -24,7 +24,7 @@ export const accountingDemoId = 'contable';
 export const accountingDemoLabel = 'Estudio contable';
 
 const photo = (id: string, width: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=82`;
-const contact = {phone:'(+51) 999 999 999', whatsapp:'51999999999', address:'Lima, Perú', email:'',catalogUrl:'',showCatalogButton:false,backgrounds:{},extraSections:[],textStyles:{},galleries:{}};
+const contact = {phone:'(+51) 999 999 999', whatsapp:'51999999999', address:'Lima, Perú', email:'',logoImage:'',catalogUrl:'',showCatalogButton:false,backgrounds:{},extraSections:[],textStyles:{},galleries:{}};
 
 const sampleClientNames = ['ESTUDIO NORTE','GRUPO ANDES','PROYECTO SUR','EQUIPO PACÍFICO','COMUNIDAD LIMA'];
 type BaseDemo = Omit<DemoSite,'pillars'|'whyTitle'|'whyIntro'|'whyImage'|'reasons'|'processImage'|'closingImage'|'clientLogos'|'showClientMarquee'|'marqueeTitle'>;
@@ -293,7 +293,7 @@ export function normalizeDemoSites(value:unknown):DemoSitesContent{
    return [landingIconKey(next[0])??txt(next[0],card[0],10),txt(next[1],card[1],100),txt(next[2],card[2],260)];
   });
   return {
-   ...base,cards,brand:txt(item.brand,base.brand,80),brandLine:txt(item.brandLine,base.brandLine,100),
+   ...base,cards,brand:txt(item.brand,base.brand,80),brandLine:txt(item.brandLine,base.brandLine,100),logoImage:normalizeLandingImage(item.logoImage),
    tag:txt(item.tag,base.tag,120),title:txt(item.title,base.title,200),copy:txt(item.copy,base.copy,600),
    cta:txt(item.cta,base.cta,60),contactCta:txt(item.contactCta,base.contactCta,60),
    extraSections:normalizeExtraLandingSections(item.extraSections),textStyles:normalizeLandingTextStyles(item.textStyles),galleries:normalizeLandingGalleries(item.galleries),backgrounds:normalizeLandingBackgrounds(item.backgrounds),catalogUrl:normalizeCatalogUrl(item.catalogUrl),showCatalogButton:item.showCatalogButton===true,

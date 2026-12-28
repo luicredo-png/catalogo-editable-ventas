@@ -32,7 +32,7 @@ export type ExtraLandingSection = {
 const read = (value:unknown,max:number) => typeof value==='string'?value.slice(0,max):'';
 const readColor = (value:unknown) => typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)?value:undefined;
 const readFont = (value:unknown):LandingFont|undefined => typeof value==='string'&&Object.hasOwn(landingFontNames,value)?value as LandingFont:undefined;
-const readImage = (value:unknown) => {
+export const normalizeLandingImage = (value:unknown) => {
  const url=read(value,1200).trim();
  return /^(?:https?:\/\/|\/(?!\/))/i.test(url)?url:'';
 };
@@ -54,7 +54,7 @@ export function normalizeLandingTextStyles(value:unknown):LandingTextStyles{
 }
 function normalizeGallery(value:unknown):LandingGallery|undefined{
  const raw=asRecord(value);
- const images=Array.isArray(raw.images)?[...new Set(raw.images.slice(0,8).map(readImage).filter(Boolean))]:[];
+ const images=Array.isArray(raw.images)?[...new Set(raw.images.slice(0,8).map(normalizeLandingImage).filter(Boolean))]:[];
  return images.length?{images,transition:raw.transition==='slide'?'slide':'fade'}:undefined;
 }
 export function normalizeLandingGalleries(value:unknown):LandingGalleries{
@@ -128,7 +128,7 @@ export function normalizeExtraLandingSections(value:unknown):ExtraLandingSection
    return {icon,title:read(card.title,130),text:read(card.text,500)};
   });
   sections.push({
-   id:item.id, title:read(item.title,130), text:read(item.text,1200), image:readImage(item.image), kind,
+   id:item.id, title:read(item.title,130), text:read(item.text,1200), image:normalizeLandingImage(item.image), kind,
    background:normalizeLandingBackgrounds({about:item.background}).about,
    textStyle:normalizeTextStyle(item.textStyle), gallery:normalizeGallery(item.gallery), cards,
    entries:(Array.isArray(item.entries)?item.entries.slice(0,8):[]).map((value:unknown)=>{
