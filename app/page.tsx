@@ -10,8 +10,8 @@ import {
 } from "@/lib/generated-business-catalogs";
 
 const catalogMenuItems: { key: TemplateKey; label: string }[] = [
-  { key: "restaurantes", label: "Restaurante" },
   { key: "comida-rapida", label: "Fast food" },
+  { key: "restaurantes", label: "Restaurante" },
   { key: "detalles-romanticos", label: "Detalles" },
   { key: "ropa", label: "Ropa" },
   { key: "mujer", label: "Mujer" },
