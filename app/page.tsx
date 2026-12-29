@@ -52,6 +52,18 @@ function whatsappOrderUrl(phone: string, message: string) {
 
 function optimizedCatalogImage(src: string) {
   const optimized: Record<string, string> = {
+    "/api/media/asset-public-752b985f-8209-4d93-8768-8f0938139ff8.webp": "/demo-detalles/ramo-de-rosas.webp",
+    "/api/media/asset-public-cf6c2b5c-a9b6-480f-b86e-36178557456c.webp": "/demo-detalles/corazon-de-chocolates.webp",
+    "/api/media/asset-public-1810b99a-eeb8-441d-bc4f-8f85f9809879.webp": "/demo-detalles/desayuno-sorpresa.webp",
+    "/api/media/asset-public-2ec0d48c-a4dc-44ae-9cdf-52381ef11e2f.webp": "/demo-detalles/osito-con-corazon.webp",
+    "/api/media/asset-public-e6f6a355-6fd3-43f6-85cb-a3afca7247b9.webp": "/demo-detalles/globos-de-corazon.webp",
+    "/api/media/asset-public-30e58b9a-a569-42f8-8acd-e3a4843b6c4f.webp": "/demo-detalles/caja-de-rosas.webp",
+    "/api/media/asset-public-62e0a3d0-1935-4d93-b121-de7ea5920d6c.webp": "/demo-detalles/canasta-spa.webp",
+    "/api/media/asset-public-1f719500-77de-436a-97d7-3cbd5f671bfe.webp": "/demo-detalles/regalo-de-aniversario.webp",
+    "/api/media/asset-public-91c9a7c3-f2d6-4b91-8f35-9b17847de9be.webp": "/demo-detalles/portada-ramo.webp",
+    "/api/media/asset-public-16677170-ee40-4110-b654-a5d384c085a0.webp": "/demo-detalles/portada-chocolates.webp",
+    "/api/media/asset-public-63d6ba4b-9e4c-43f3-aac6-e603625a50c1.webp": "/demo-detalles/portada-desayuno.webp",
+    "/api/media/asset-public-45128ea5-9021-4be4-acba-e623d2a75f1d.webp": "/demo-detalles/portada-osito.webp",
     "/api/media/asset-public-02696699-fb5b-4541-88b9-9a5daa8cd5a2.png": "/ropa-demo-logo.webp",
     "/api/media/asset-public-5ad2c609-6d0e-4f69-8f6c-33675269ba00.png": "/mesa-portada.webp",
     "/api/media/asset-public-25445a16-4438-4a3d-ae41-2db5c5a59133.png": "/gmpaonyx-logo-v1.webp",

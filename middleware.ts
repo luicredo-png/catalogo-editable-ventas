@@ -1,11 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { env } from 'cloudflare:workers';
 import { authorize, privateError } from './lib/admin-auth';
-import { CATALOG_CREATOR, WEBSITE_CREATOR, WEBSITE_DOMAIN, isWebsiteCatalog, siteTenantFromHost } from './lib/creator-domains';
+import { CATALOG_CREATOR, CATALOG_DOMAIN, WEBSITE_CREATOR, WEBSITE_DOMAIN, isWebsiteCatalog, siteTenantFromHost } from './lib/creator-domains';
 
 export async function middleware(request: NextRequest) {
   const { pathname, hostname, searchParams, search } = new URL(request.url);
   const siteRoot=hostname===WEBSITE_DOMAIN||hostname===`www.${WEBSITE_DOMAIN}`;
+  const catalogRoot=hostname===CATALOG_DOMAIN||hostname===`www.${CATALOG_DOMAIN}`;
   const creator=hostname===CATALOG_CREATOR||hostname===WEBSITE_CREATOR;
   const siteTenant=siteTenantFromHost(hostname);
   const siteCatalogTenant=isWebsiteCatalog(hostname);
@@ -24,7 +25,8 @@ export async function middleware(request: NextRequest) {
     pathname === '/demo-sitios/admin' || pathname.startsWith('/demo-sitios/admin/') ||
     (creator && pathname === '/') || siteAdminRoot;
   if (!privateRoute) {
-    const response = siteRoot&&pathname==='/'?NextResponse.rewrite(new URL('/sitios-web',request.url)):siteTenant==='demo'&&pathname==='/'?NextResponse.rewrite(new URL('/demo-sitios',request.url)):siteTenant&&!siteCatalogTenant&&pathname==='/'?NextResponse.rewrite(new URL('/estudio-contable',request.url)):NextResponse.next();
+    const home = siteRoot?'/sitios-web':catalogRoot?'/comida-rapida':siteTenant==='demo'?'/demo-sitios':siteTenant&&!siteCatalogTenant?'/estudio-contable':'';
+    const response = pathname==='/'&&home?NextResponse.rewrite(new URL(home+search,request.url)):NextResponse.next();
     if (hostname === 'gmpaonyx.xn--micatlogo-41a.shop' && pathname === '/') {
       response.headers.set('Link','</gmpaonyx-collection-background.webp>; rel=preload; as=image; type=image/webp; fetchpriority=high');
     }
