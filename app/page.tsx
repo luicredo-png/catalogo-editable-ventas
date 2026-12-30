@@ -9098,6 +9098,12 @@ function ImeramQuotes({products, storeId}:{products:Product[];storeId:number}) {
       .replace("};save();calc()", "};parent[draftKey]=db.draft;calc()")
       .replace("const data=JSON.stringify(db);localStorage.setItem(key,data);prev=data;", "const data=JSON.stringify({...db,draft:{}});localStorage.setItem(key,data);prev=data;parent[draftKey]=db.draft;")
       .replace("Nueva cotización</h1>", "Nueva cotización</h1><small>Al recargar se limpia el borrador. El historial se conserva.</small>")
+      // Use only the footer bundled in the administrator's verified template.
+      .replace("doc.addImage(footImg,'PNG',27,669,543,88,'pie')",
+        "doc.addImage(footImg,'PNG',33,i===pages?Math.min(y+44,665):669,546,88.38,'pie')")
+      .replace('<div class="row"><button type="button" id="preview">',
+        '<section style="padding:12px;background:white;border-radius:10px;margin:12px 0"><strong>Condiciones comerciales y datos de pago del PDF</strong><img id="quoteFooter" alt="Pie de página de IMERAM con condiciones, contacto y cuentas de pago" style="display:block;width:100%;max-width:1007px;height:auto;margin:10px auto 0"></section><div class="row"><button type="button" id="preview">')
+      .replace("$('logo').src=headImg;", "$('logo').src=headImg; $('quoteFooter').src=footImg;")
       .replace('<!--CATALOG_DATA-->',()=>'<meta name="imeram-data" content="'+payload+'">');
   },[source,products,storeId]);
   async function provision(event:FormEvent<HTMLFormElement>){
