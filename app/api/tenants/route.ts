@@ -22,11 +22,14 @@ export async function POST(request:Request){
   if(!source)return privateError(404,'template_not_found');
   const passwordHash=await hashPassword(password),createdAt=new Date().toISOString();
   const record:Record<string,unknown>={...source,owner_id:'tenant:'+slug,owner_email:'',slug,name,created_at:createdAt};delete record.id;
+  if(slug === 'imeram'){
+    Object.assign(record,{whatsapp:'51991828926',instagram:'',facebook:'',location_url:'',tiktok_url:'',background_image:'',collection_background_image:'',logo_url:'',hero_image:'',promo_text:'',hero_eyebrow:'IMERAM',hero_description:'Ferretería eléctrica en Espinar',hero_highlight:'',hero_cta_label:'Ver productos',catalog_title:'Catálogo de productos',surface_background_image:'',category_settings:JSON.stringify([{key:'__CART_SETTINGS__',label:'on'}]),whatsapp_message:'Hola, me interesa {producto}. {opciones}'});
+  }
   const columns=Object.keys(record).filter(k=>/^[a-z_]+$/.test(k));
   await env.DB.batch([
    env.DB.prepare('INSERT INTO stores ('+columns.join(',')+') VALUES ('+columns.map(()=>'?').join(',')+')').bind(...columns.map(k=>record[k]??'')),
    env.DB.prepare('INSERT INTO catalog_admins(id,store_id,email,password_hash,active,created_at) SELECT ?,id,?,?,1,? FROM stores WHERE slug=?').bind(crypto.randomUUID(),username,passwordHash,createdAt,slug),
-   env.DB.prepare('INSERT INTO products (store_id,name,category,description,price,old_price,image,options_json,whatsapp_message,active,sort_order) SELECT (SELECT id FROM stores WHERE slug=?),name,category,description,price,old_price,image,options_json,whatsapp_message,active,sort_order FROM products WHERE store_id=?').bind(slug,Number(source.id)),
+   ...(slug === "imeram" ? [] : [env.DB.prepare('INSERT INTO products (store_id,name,category,description,price,old_price,image,options_json,whatsapp_message,active,sort_order) SELECT (SELECT id FROM stores WHERE slug=?),name,category,description,price,old_price,image,options_json,whatsapp_message,active,sort_order FROM products WHERE store_id=?').bind(slug,Number(source.id))]),
   ]);
   const row=await env.DB.prepare('SELECT id FROM stores WHERE slug=?').bind(slug).first<{id:number}>();
   if(!row?.id)return privateError(503,'creation_incomplete');
@@ -68,3 +71,4 @@ export async function DELETE(request:Request){
  ]);
  return Response.json({ok:true},{headers:{'Cache-Control':'private, no-store'}});
 }
+
