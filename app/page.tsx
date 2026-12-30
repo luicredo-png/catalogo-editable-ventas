@@ -9091,7 +9091,14 @@ function ImeramQuotes({products, storeId}:{products:Product[];storeId:number}) {
       brand:description?.match(/Marca:\s*([^·\n]+)/i)?.[1]?.trim()||""
     }));
     const payload=encodeURIComponent(JSON.stringify({storeId,items}));
-    return source.replace('<!--CATALOG_DATA-->',()=>'<meta name="imeram-data" content="'+payload+'">');
+    // Keep work in progress across admin sections, only for this page lifetime.
+    return source
+      .replace('<form id="bill">','<form id="bill" autocomplete="off">')
+      .replace("let rows=db.draft.rows||[];", "const draftKey=key+':draft'; db.draft=parent[draftKey]||{}; let rows=db.draft.rows||[];")
+      .replace("};save();calc()", "};parent[draftKey]=db.draft;calc()")
+      .replace("const data=JSON.stringify(db);localStorage.setItem(key,data);prev=data;", "const data=JSON.stringify({...db,draft:{}});localStorage.setItem(key,data);prev=data;parent[draftKey]=db.draft;")
+      .replace("Nueva cotización</h1>", "Nueva cotización</h1><small>Al recargar se limpia el borrador. El historial se conserva.</small>")
+      .replace('<!--CATALOG_DATA-->',()=>'<meta name="imeram-data" content="'+payload+'">');
   },[source,products,storeId]);
   async function provision(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
