@@ -1,4 +1,6 @@
 'use client';
+import dynamic from 'next/dynamic';
+const GuiaFerretera=dynamic(()=>import('./guia-ferretera'),{ssr:false});
 import {useEffect,useRef,useState,type ChangeEvent,type CSSProperties} from 'react';
 import {LandingGallery} from '../landing-gallery';
 import {ClientMarquee,ExtraLandingSections,useLandingReveal} from '../landing-effects';
@@ -71,6 +73,8 @@ const editorSections=[
 
 export default function AccountingLandingPage({admin=false,demo=false}:{admin?:boolean;demo?:boolean}){
  const [content,setContent]=useState(defaultAccountingLanding);
+ const [ferretera,setFerretera]=useState(false);
+ useEffect(()=>setFerretera(!demo&&location.hostname==='guiaferretera.sitioweb.shop'),[demo]);
  const [loading,setLoading]=useState(admin),[saving,setSaving]=useState(false),[notice,setNotice]=useState('');
  const [dirty,setDirty]=useState(false),[loadFailed,setLoadFailed]=useState(false);
  const editorRef=useRef<HTMLElement>(null);
@@ -90,6 +94,11 @@ export default function AccountingLandingPage({admin=false,demo=false}:{admin?:b
   }).catch(()=>{if(current&&admin){setLoadFailed(true);setNotice('No se pudo cargar el sitio. Recarga la página.');}}).finally(()=>{if(current)setLoading(false)});
   return()=>{current=false};
  },[admin,endpoint,loginHref]);
+ if(ferretera){
+   if(loading)return <main>Cargando Guía Ferretera…</main>;
+   if(admin&&loadFailed)return <main>No se pudo cargar el editor. Vuelve a iniciar sesión.</main>;
+   return <GuiaFerretera admin={admin} base={content} key={content.brochureLabel+'|'+content.brand}/>;
+ }
  if(!admin)return <LandingView content={content}/>;
  const set=<K extends keyof AccountingLanding>(key:K,value:AccountingLanding[K])=>{setDirty(true);setContent(current=>({...current,[key]:value}));};const setItem=(key:'pillars'|'approachPoints'|'services'|'reasons',index:number,item:LandingItem)=>set(key,content[key].map((current,i)=>i===index?item:current) as AccountingLanding[typeof key]);async function save(){
   if(content.showCatalogButton&&!normalizeCatalogUrl(content.catalogUrl)){
