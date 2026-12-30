@@ -667,7 +667,7 @@ export default function Home({
       <header className="store-header">
         <a href="#top" className="store-logo">
           {store.logoUrl ? (
-            <img src={optimizedCatalogImage(store.logoUrl)} alt={store.name} fetchPriority="high" />
+            <img {...imeramLogoProps(store)} src={optimizedCatalogImage(store.logoUrl)} alt={store.name} fetchPriority="high" />
           ) : !singleCatalog ? (
             <DemoBrand slug={activeTemplate} name={store.name} />
           ) : isClothing ? (
@@ -723,7 +723,7 @@ export default function Home({
             {store.logoUrl && (singleCatalog || activeTemplate !== "ropa") && (
               <img
                 className="hero-center-logo"
-                src={optimizedCatalogImage(store.logoUrl)}
+                {...imeramLogoProps(store)} src={optimizedCatalogImage(store.logoUrl)}
                 alt={store.name}
               />
             )}
@@ -829,7 +829,7 @@ export default function Home({
               />
             )}
             <div className="hero-copy">
-              {store.slug==="imeram" && store.logoUrl && <img src={store.logoUrl} alt="IMERAM" style={{width:"clamp(120px, 14vw, 190px)",height:"auto",background:"white",padding:6,borderRadius:12,marginBottom:12}}/>}
+              {store.slug==="imeram" && store.logoUrl && <img {...imeramLogoProps(store)} src={store.logoUrl} alt="IMERAM" style={{width:"clamp(120px, 14vw, 190px)",height:"auto",background:"transparent",objectFit:"contain",marginBottom:12}}/>}
               {store.heroEyebrow && <span>{store.heroEyebrow}</span>}
               {store.catalogTitle && <h1>{store.catalogTitle}</h1>}
               {store.heroHighlight && (
@@ -953,7 +953,7 @@ export default function Home({
           <div className="catalog-footer-center">
             <a className="catalog-footer-brand" href="#top">
               {store.logoUrl ? (
-                <img src={optimizedCatalogImage(store.logoUrl)} alt={store.name} loading="lazy" />
+                <img {...imeramLogoProps(store)} src={optimizedCatalogImage(store.logoUrl)} alt={store.name} loading="lazy" />
               ) : !singleCatalog ? (
                 <DemoBrand slug={activeTemplate} name={store.name} />
               ) : (
@@ -2660,7 +2660,7 @@ function Admin({
       <aside className="admin-sidebar">
         <div className="admin-mark">
           {store.logoUrl ? (
-            <img className="admin-brand-logo" src={store.logoUrl} alt={store.name} />
+            <img className="admin-brand-logo" {...imeramLogoProps(store)} src={store.logoUrl} alt={store.name} />
           ) : (
             <><i></i><b>{store.name}</b></>
           )}
@@ -3175,7 +3175,7 @@ function Admin({
               >
                 {isVideoMedia(coverPreviewMedia)&&<video className="admin-hero-video" src={coverPreviewMedia} autoPlay muted loop playsInline/>}
                 {store.logoUrl ? (
-                  <img src={store.logoUrl} alt="Logo" />
+                  <img {...imeramLogoProps(store)} src={store.logoUrl} alt="Logo" />
                 ) : (
                   <b
                     className="cover-logo-fallback"
@@ -3208,7 +3208,7 @@ function Admin({
               <section className="cover-logo-editor featured-logo">
                 <div>
                   {store.logoUrl ? (
-                    <img src={store.logoUrl} alt="Vista previa del logo" />
+                    <img {...imeramLogoProps(store)} src={store.logoUrl} alt="Vista previa del logo" />
                   ) : (
                     <span>Tu logo</span>
                   )}
@@ -3574,7 +3574,7 @@ function Admin({
             <div className="logo-uploader">
               <div className="logo-preview">
                 {store.logoUrl ? (
-                  <img src={store.logoUrl} alt="Vista previa del logo" />
+                  <img {...imeramLogoProps(store)} src={store.logoUrl} alt="Vista previa del logo" />
                 ) : (
                   <span>Tu logo</span>
                 )}
@@ -4240,7 +4240,7 @@ function AdminV2({
       <aside className="admin-sidebar">
         <div className="admin-mark">
           {store.logoUrl ? (
-            <img className="admin-brand-logo" src={store.logoUrl} alt={store.name} />
+            <img className="admin-brand-logo" {...imeramLogoProps(store)} src={store.logoUrl} alt={store.name} />
           ) : (
             <><i></i><b>{store.name}</b></>
           )}
@@ -4422,7 +4422,7 @@ function AdminV2({
                 }}
               >
                 {store.logoUrl ? (
-                  <img src={store.logoUrl} alt="Logo" />
+                  <img {...imeramLogoProps(store)} src={store.logoUrl} alt="Logo" />
                 ) : (
                   <b
                     className="cover-logo-fallback"
@@ -6929,7 +6929,7 @@ function FlyerStudio({
           (store.logoUrl ? (
             <img
               className={`flyer-brand-logo logo-${logoPosition}`}
-              src={store.logoUrl}
+              {...imeramLogoProps(store)} src={store.logoUrl}
               alt={`Logo de ${store.name}`}
             />
           ) : (
@@ -9106,5 +9106,89 @@ function ImeramQuotes({products, storeId}:{products:Product[];storeId:number}) {
   }
   if(setup)return <form className="admin-card" onSubmit={provision}><h2>Activar IMERAM</h2><p>Configuración inicial de los cinco productos, la portada, el logo y el formato privado de cotización con IGV incluido.</p><textarea name="payload" aria-label="Configuración privada de IMERAM" required spellCheck={false} rows={2}/><button disabled={busy} className="admin-primary">Activar catálogo y formato</button><p role="status">{error}</p></form>;
   if(!source)return <p role="status">{error||"Cargando cotización…"}</p>;
-  return <iframe title="Cotizaciones de IMERAM" srcDoc={srcDoc} style={{width:"100%",height:"84vh",border:0,borderRadius:14}}/>;
+  return <iframe onLoad={e=>setupRuc(e.currentTarget.contentDocument)} title="Cotizaciones de IMERAM" srcDoc={srcDoc} style={{width:"100%",height:"84vh",border:0,borderRadius:14}}/>;
+}
+
+// Render the original IMERAM WebP against the catalog background. Keep the
+// white lettering on the two gear arcs and leave replacement logos untouched.
+function imeramLogoProps(store: Pick<Store, "slug" | "logoUrl">) {
+  if (store.slug !== "imeram" || !store.logoUrl.startsWith("data:image/webp;base64,UklGRmoiAABXRUJQVlA")) return {};
+  return {
+    style: { background: "transparent", objectFit: "contain" as const, borderRadius: 0, boxShadow: "none" },
+    onLoad: ({currentTarget: img}: {currentTarget: HTMLImageElement}) => {
+      if (img.src !== store.logoUrl || img.naturalWidth !== 385 || img.naturalHeight !== 236) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0);
+      const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const pixels = frame.data;
+      for (let i=0; i<pixels.length; i+=4) {
+        const x = (i/4) % canvas.width, y = Math.floor(i/4 / canvas.width);
+        const radius = Math.hypot(x-181,y-131);
+        if (radius > 63 && radius < 81 && ((y<94 && x>115 && x<245) || (y>182 && x>129 && x<232))) continue;
+        const low = Math.min(pixels[i],pixels[i+1],pixels[i+2]);
+        const high = Math.max(pixels[i],pixels[i+1],pixels[i+2]);
+        const alpha = Math.min(1,Math.max(0,(high-low-26)/140));
+        pixels[i+3] *= alpha;
+        if (alpha > 0 && alpha < 1) {
+          for (let c=i;c<i+3;c++) pixels[c] = 255-(255-pixels[c])/alpha;
+        }
+      }
+      ctx.putImageData(frame,0,0);
+      img.src = canvas.toDataURL();
+    }
+  };
+}
+
+function setupRuc(doc: Document|null) {
+  const ruc=doc?.querySelector<HTMLInputElement>("#ruc");
+  const client=doc?.querySelector<HTMLInputElement>("#client");
+  const address=doc?.querySelector<HTMLInputElement>("#address");
+  if(!doc || !ruc || !client || !address || doc.getElementById("lookup-ruc"))return;
+  const row=doc.createElement("div");
+  row.id="lookup-ruc";
+  row.style.cssText="grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:13px";
+  const btn=doc.createElement("button");
+  btn.type="button";btn.className="primary";btn.textContent="Buscar RUC";
+  const link=doc.createElement("a");
+  link.href="https://www.gob.pe/565-consulta-de-ruc";
+  link.target="_blank";link.rel="noopener noreferrer";link.textContent="Verificar en SUNAT ↗";
+  const status=doc.createElement("span");
+  status.setAttribute("role","status");
+  const hint="OpenRUC · Solo empresas con RUC 20. DNI y RUC 10 se ingresan a mano.";
+  status.textContent=hint;
+  row.append(btn,link,status);
+  ruc.closest("label")?.after(row);
+  let last: string[]=[];
+  ruc.addEventListener("input",()=>{
+    status.textContent=hint;
+    if(last.length && ruc.value!==last[0]){
+      if(client.value===last[1])client.value="";
+      if(address.value===last[2])address.value="";
+      last=[];
+    }
+  });
+  btn.onclick=async()=>{
+    const n=ruc.value.trim();
+    if(!/^20\d{9}$/.test(n)){status.textContent="Ingresa un RUC de 11 dígitos que empiece en 20. Para los demás usa la consulta de SUNAT.";return;}
+    const oldName=client.value,oldAddress=address.value;
+    btn.disabled=true;status.textContent="Consultando OpenRUC…";
+    try{
+      const response=await fetch("https://www.openruc.com/api/ruc/"+n,{referrerPolicy:"no-referrer",credentials:"omit",signal:AbortSignal.timeout(10000)});
+      if(!response.ok)throw Error();
+      const data=await response.json();
+      if(String(data.ruc)!==n || typeof data.razon_social!=="string" || !data.razon_social.trim())throw Error();
+      if(ruc.value.trim()!==n)return;
+      if(client.value!==oldName||address.value!==oldAddress){status.textContent="Cambiaste los datos. Vuelve a consultar.";return;}
+      const name=data.razon_social.trim(),addr=typeof data.direccion==="string"&&data.direccion.trim()!=="-"?data.direccion.trim():"";
+      if(((oldName&&oldName!==name)||(oldAddress&&oldAddress!==addr))&&!window.confirm("¿Reemplazar los datos del cliente por los de "+name+"?")){status.textContent=hint;return;}
+      client.value=name;address.value=addr;last=[n,name,addr];
+      client.dispatchEvent(new Event("input",{bubbles:true}));
+      status.textContent=["OpenRUC",data.estado,data.condicion,data.as_of,addr?"Revisa los datos antes de emitir.":"Completa la dirección."].filter(Boolean).join(" · ");
+    }catch{if(ruc.value.trim()===n)status.textContent="No se pudo consultar. Verifica el RUC en SUNAT y completa los campos manualmente.";}
+    finally{btn.disabled=false;}
+  };
 }
