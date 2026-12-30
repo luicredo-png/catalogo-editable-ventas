@@ -9106,7 +9106,7 @@ function ImeramQuotes({products, storeId}:{products:Product[];storeId:number}) {
   }
   if(setup)return <form className="admin-card" onSubmit={provision}><h2>Activar IMERAM</h2><p>Configuración inicial de los cinco productos, la portada, el logo y el formato privado de cotización con IGV incluido.</p><textarea name="payload" aria-label="Configuración privada de IMERAM" required spellCheck={false} rows={2}/><button disabled={busy} className="admin-primary">Activar catálogo y formato</button><p role="status">{error}</p></form>;
   if(!source)return <p role="status">{error||"Cargando cotización…"}</p>;
-  return <iframe onLoad={e=>setupRuc(e.currentTarget.contentDocument)} title="Cotizaciones de IMERAM" srcDoc={srcDoc} style={{width:"100%",height:"84vh",border:0,borderRadius:14}}/>;
+  return <iframe onLoad={e=>setupRuc(e.currentTarget.contentDocument,storeId)} title="Cotizaciones de IMERAM" srcDoc={srcDoc} style={{width:"100%",height:"84vh",border:0,borderRadius:14}}/>;
 }
 
 // Render the original IMERAM WebP against the catalog background. Keep the
@@ -9143,7 +9143,22 @@ function imeramLogoProps(store: Pick<Store, "slug" | "logoUrl">) {
   };
 }
 
-function setupRuc(doc: Document|null) {
+function setupRuc(doc: Document|null,storeId:number) {
+  const phone=doc?.querySelector<HTMLInputElement>("#phone");
+  const reference=doc?.querySelector<HTMLInputElement>("#reference");
+  if(!phone || !reference)return;
+  phone.placeholder="Manual o del historial de este equipo";
+  reference.placeholder="Manual o del historial de este equipo";
+  function previousContact(n:string){
+    try{
+      const {records}=JSON.parse(localStorage.getItem("imeram.incluido.v2:"+storeId)||"{}");
+      if(Array.isArray(records)){
+        const record=records.find(r=>r && String(r.ruc).trim()===n);
+        if(record)return [record.phone,record.reference].map(x=>typeof x==="string"?x.trim():"");
+      }
+    }catch{}
+    return ["",""];
+  }
   const ruc=doc?.querySelector<HTMLInputElement>("#ruc");
   const client=doc?.querySelector<HTMLInputElement>("#client");
   const address=doc?.querySelector<HTMLInputElement>("#address");
@@ -9161,19 +9176,41 @@ function setupRuc(doc: Document|null) {
   const hint="OpenRUC · Solo empresas con RUC 20. DNI y RUC 10 se ingresan a mano.";
   status.textContent=hint;
   row.append(btn,link,status);
-  ruc.closest("label")?.after(row);
+  const nameLabel=client.closest("label"), idLabel=ruc.closest("label");
+  if(nameLabel && idLabel) {
+    nameLabel.before(idLabel);
+    nameLabel.after(row);
+  }
+  ruc.placeholder="Escribe el RUC aquí y pulsa Buscar RUC";
+  client.placeholder="Se completa al buscar o puedes escribir el nombre";
+  const normalize=(v:string)=>v.replace(/[\s.-]/g,"");
+  const company=(v:string)=>/^20\d{9}$/.test(normalize(v));
+  for(const field of [client,ruc]){
+    field.addEventListener("keydown",e=>{
+      if(e.key==="Enter" && company(field.value)){e.preventDefault();btn.click();}
+    });
+  }
   let last: string[]=[];
   ruc.addEventListener("input",()=>{
     status.textContent=hint;
     if(last.length && ruc.value!==last[0]){
       if(client.value===last[1])client.value="";
       if(address.value===last[2])address.value="";
+      if(phone.value===last[3])phone.value="";
+      if(reference.value===last[4])reference.value="";
       last=[];
     }
   });
   btn.onclick=async()=>{
-    const n=ruc.value.trim();
+    const fromName=company(client.value);
+    const n=normalize(fromName ? client.value : ruc.value);
+    if(fromName && ruc.value.trim() && normalize(ruc.value)!==n && !window.confirm("¿Usar el RUC "+n+" en lugar del documento anterior?"))return;
     if(!/^20\d{9}$/.test(n)){status.textContent="Ingresa un RUC de 11 dígitos que empiece en 20. Para los demás usa la consulta de SUNAT.";return;}
+    if(fromName)client.value="";
+    if(ruc.value!==n || fromName){
+      ruc.value=n;
+      ruc.dispatchEvent(new Event("input",{bubbles:true}));
+    }
     const oldName=client.value,oldAddress=address.value;
     btn.disabled=true;status.textContent="Consultando OpenRUC…";
     try{
@@ -9185,9 +9222,14 @@ function setupRuc(doc: Document|null) {
       if(client.value!==oldName||address.value!==oldAddress){status.textContent="Cambiaste los datos. Vuelve a consultar.";return;}
       const name=data.razon_social.trim(),addr=typeof data.direccion==="string"&&data.direccion.trim()!=="-"?data.direccion.trim():"";
       if(((oldName&&oldName!==name)||(oldAddress&&oldAddress!==addr))&&!window.confirm("¿Reemplazar los datos del cliente por los de "+name+"?")){status.textContent=hint;return;}
-      client.value=name;address.value=addr;last=[n,name,addr];
+      client.value=name;address.value=addr;
+      const [tel,ref]=previousContact(n);
+      const restored:string[]=[];
+      last=[n,name,addr,"",""];
+      if(!phone.value && tel){phone.value=last[3]=tel;restored.push("teléfono");}
+      if(!reference.value && ref){reference.value=last[4]=ref;restored.push("referencia");}
       client.dispatchEvent(new Event("input",{bubbles:true}));
-      status.textContent=["OpenRUC",data.estado,data.condicion,data.as_of,addr?"Revisa los datos antes de emitir.":"Completa la dirección."].filter(Boolean).join(" · ");
+      status.textContent=["OpenRUC",data.estado,data.condicion,data.ubigeo && "Ubigeo "+data.ubigeo,data.as_of,restored.length?"Del historial local — "+restored.join(" y "):"",!phone.value?"Escribe el teléfono, OpenRUC no lo proporciona.":"",addr?"Revisa los datos antes de emitir.":"Completa la dirección."].filter(Boolean).join(" · ");
     }catch{if(ruc.value.trim()===n)status.textContent="No se pudo consultar. Verifica el RUC en SUNAT y completa los campos manualmente.";}
     finally{btn.disabled=false;}
   };
