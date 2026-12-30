@@ -186,6 +186,7 @@ type Store = {
   heroCtaLabel: string;
 };
 type AdminSection =
+  | "quotes"
   | "products"
   | "design"
   | "cover"
@@ -1947,6 +1948,7 @@ function CartModal({ items, store, close, change }: { items: CartItem[]; store: 
       </div>)}
       <strong className="cart-total">Total: S/ {total.toFixed(2)}</strong>
       {!!items.length && <a className="whatsapp-glow" href={whatsappOrderUrl(store.whatsapp, message)} target="_blank" rel="noreferrer"><img src="/whatsapp.png" alt="" /><span>FINALIZAR POR WHATSAPP</span></a>}
+      {store.slug === "imeram" && items.length > 0 && <a style={{display:"block",padding:14,textAlign:"center",background:"#095aca",color:"white",borderRadius:10}} target="_blank" rel="noreferrer" href={whatsappOrderUrl(store.whatsapp, "Hola, solicito una cotización de:\n" + items.map(({product,quantity}) => quantity + " × " + product.name).join("\n"))}>Solicitar cotización</a>}
     </aside>
   </div>;
 }
@@ -2262,6 +2264,7 @@ function ProductOrderModal({
             <img src={template === "ropa" ? "/whatsapp-revolt.svg" : "/whatsapp.png"} alt="" />
             <span>ENVIAR PEDIDO POR WHATSAPP</span>
           </a>
+          {store.slug === "imeram" && <a style={{display:"block",padding:14,textAlign:"center",background:"#095aca",color:"white",borderRadius:10}} target="_blank" rel="noreferrer" href={whatsappOrderUrl(store.whatsapp, "Hola, solicito una cotización de " + product.name + "\n" + details)}>Solicitar cotización</a>}
         </div>
       </article>
       {imageFullscreen && !isVideoMedia(displayImage) && (
@@ -4217,6 +4220,7 @@ function AdminV2({
     reorderProducts(next);
   }
   const title =
+    section === "quotes" ? "Cotizaciones" :
     section === "products"
       ? "Categorías y productos"
       : section === "design"
@@ -4290,6 +4294,9 @@ function AdminV2({
             <span className="admin-nav-icon nav-flyers" aria-hidden="true"></span>
             <span>Crear flyers</span>
           </button>
+          {store.slug === "imeram" && <button className={section === "quotes" ? "active" : ""} onClick={() => setSection("quotes")}>
+            <span aria-hidden="true">▤</span><span>Cotizaciones</span>
+          </button>}
           <button
             className={section === "whatsapp" ? "active" : ""}
             onClick={() => setSection("whatsapp")}
@@ -4316,6 +4323,7 @@ function AdminV2({
           </div>
         </header>
 
+        {store.slug === "imeram" && section === "quotes" && <ImeramQuotes key={store.id} storeId={store.id} products={products} />}
         {section === "cover" && (
           <form
             className={`cover-studio cover-studio-v2 preview-${previewDevice}`}
@@ -9049,4 +9057,46 @@ function NeoToggle({
       </span>
     </label>
   );
+}
+
+// El formato con datos de pago se carga solo en el equipo del administrador.
+function ImeramQuotes({products, storeId}:{products:Product[];storeId:number}) {
+  const [source,setSource]=useState("");
+  const [error,setError]=useState("");
+  const key="imeram:formato:"+storeId;
+  useEffect(()=>{
+    let alive=true;
+    async function read() {
+      try {
+        const html=localStorage.getItem(key);
+        if(html && await isImeramFormat(html) && alive)setSource(html);
+      } catch {if(alive)setError("Habilita el almacenamiento del navegador para cotizar.")}
+    }
+    void read();
+    return ()=>{alive=false;};
+  },[key]);
+  async function loadFormat(file:File) {
+    try {
+      const html=await file.text();
+      if(!await isImeramFormat(html)){setError("Selecciona el archivo IMERAM.html original.");return;}
+      localStorage.setItem(key,html);
+      setError("");setSource(html);
+    }catch {setError("No se pudo guardar la plantilla local.");}
+  }
+  const srcDoc=useMemo(()=>{
+    if(!source)return "";
+    const items=products.map(({name,price})=>({name,price,model:"",brand:"",unit:"Und",delivery:"Inmediato"}));
+    const payload=encodeURIComponent(JSON.stringify({storeId,items}));
+    return source.replace('<!--CATALOG_DATA-->',()=>'<meta name="imeram-data" content="'+payload+'">');
+  },[source,products,storeId]);
+  if(!source)return <div className="admin-card"><h2>Formato de IMERAM</h2>
+    <p>Selecciona IMERAM.html una vez en este navegador. Los datos de pago y el historial quedan en este dispositivo.</p>
+    <input aria-label="Instalar formato IMERAM" type="file" accept=".html" onChange={e=>{const file=e.target.files?.[0];if(file)void loadFormat(file);}}/>
+    <p role="status">{error}</p></div>;
+  return <iframe title="Cotizaciones de IMERAM" srcDoc={srcDoc} style={{width:"100%",height:"82vh",border:0,borderRadius:14}}/>;
+}
+
+async function isImeramFormat(html:string){
+  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(html));
+  return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,"0")).join("")==="9a44632769f79fb8299f9a41ba7a96474afd2a5b06f359252d7e1c45f362c551";
 }
