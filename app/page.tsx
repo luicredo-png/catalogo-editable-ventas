@@ -586,7 +586,7 @@ export default function Home({
         <div className="admin-gate-spinner"></div>
         <b>ABRIENDO ADMINISTRADOR</b>
         <span>
-          Preparando tu catálogo de {templates[template].label.toLowerCase()}…
+          Preparando tu catálogo…
         </span>
       </main>
     );
@@ -743,7 +743,7 @@ export default function Home({
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={catalogSearch.text}
+                placeholder={store.slug==="imeram"?"Buscar productos eléctricos":catalogSearch.text}
               />
             </label>
             <div className="clothing-entry-tag">
@@ -829,6 +829,7 @@ export default function Home({
               />
             )}
             <div className="hero-copy">
+              {store.slug==="imeram" && store.logoUrl && <img src={store.logoUrl} alt="IMERAM" style={{width:"clamp(120px, 14vw, 190px)",height:"auto",background:"white",padding:6,borderRadius:12,marginBottom:12}}/>}
               {store.heroEyebrow && <span>{store.heroEyebrow}</span>}
               {store.catalogTitle && <h1>{store.catalogTitle}</h1>}
               {store.heroHighlight && (
@@ -843,8 +844,8 @@ export default function Home({
                 </a>
               )}
               <div className="hero-trust">
-                <b>✓ Sin comisiones</b>
-                <b>✓ Pedido personalizado</b>
+                <b>{store.slug==="imeram"?"✓ IGV incluido":"✓ Sin comisiones"}</b>
+                <b>{store.slug==="imeram"?"✓ Cotizaciones":"✓ Pedido personalizado"}</b>
                 <b>✓ Atención directa</b>
               </div>
             </div>
@@ -853,7 +854,7 @@ export default function Home({
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={catalogSearch.text}
+                placeholder={store.slug==="imeram"?"Buscar productos eléctricos":catalogSearch.text}
               />
             </label>
           </section>
@@ -2718,7 +2719,7 @@ function Admin({
         <header>
           <div>
             <small>
-              ADMINISTRACIÓN · {templates[template].label.toUpperCase()}
+              ADMINISTRACIÓN · {store.slug === "imeram" ? "FERRETERÍA" : templates[template].label.toUpperCase()}
             </small>
             <h1>
               {section === "products"
@@ -4317,7 +4318,7 @@ function AdminV2({
         <header>
           <div>
             <small>
-              ADMINISTRACIÓN · {templates[template].label.toUpperCase()}
+              ADMINISTRACIÓN · {store.slug === "imeram" ? "FERRETERÍA" : templates[template].label.toUpperCase()}
             </small>
             <h1>{title}</h1>
           </div>
@@ -9059,44 +9060,51 @@ function NeoToggle({
   );
 }
 
-// El formato con datos de pago se carga solo en el equipo del administrador.
+const imeramFormatURL="/api/tenants?format=imeram";
+async function decodeImeramFormat(encoded:string){
+  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(encoded));
+  if(Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("")!=="d198a63483b4ce11235897dd98af6181281bf85031194295383b8656e01e8964")throw Error("Formato no válido");
+  const data=Uint8Array.from(atob(encoded),s=>s.charCodeAt(0));
+  const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Response(stream).text();
+}
 function ImeramQuotes({products, storeId}:{products:Product[];storeId:number}) {
   const [source,setSource]=useState("");
+  const [setup,setSetup]=useState(false);
   const [error,setError]=useState("");
-  const key="imeram:formato:"+storeId;
+  const [busy,setBusy]=useState(false);
   useEffect(()=>{
-    let alive=true;
-    async function read() {
-      try {
-        const html=localStorage.getItem(key);
-        if(html && await isImeramFormat(html) && alive)setSource(html);
-      } catch {if(alive)setError("Habilita el almacenamiento del navegador para cotizar.")}
-    }
-    void read();
-    return ()=>{alive=false;};
-  },[key]);
-  async function loadFormat(file:File) {
-    try {
-      const html=await file.text();
-      if(!await isImeramFormat(html)){setError("Selecciona el archivo IMERAM.html original.");return;}
-      localStorage.setItem(key,html);
-      setError("");setSource(html);
-    }catch {setError("No se pudo guardar la plantilla local.");}
-  }
+    const ctrl=new AbortController();
+    fetch(imeramFormatURL,{cache:"no-store",signal:ctrl.signal}).then(async r=>{
+      if(r.status===204){setSetup(true);return;}
+      if(!r.ok)throw Error("No se pudo abrir el formato.");
+      const html=await decodeImeramFormat(await r.text());
+      if(!ctrl.signal.aborted)setSource(html);
+    }).catch(()=>{if(!ctrl.signal.aborted)setError("No se pudo cargar la cotización. Actualiza el panel y comprueba tu sesión.");});
+    return ()=>ctrl.abort();
+  },[storeId]);
   const srcDoc=useMemo(()=>{
     if(!source)return "";
-    const items=products.map(({name,price})=>({name,price,model:"",brand:"",unit:"Und",delivery:"Inmediato"}));
+    const items=products.filter(p=>p.active).map(({name,price,description,image})=>({
+      name,price,image,unit:"Und",delivery:"Inmediato",
+      model:description?.match(/Modelo:\s*([^·\n]+)/i)?.[1]?.trim()||"",
+      brand:description?.match(/Marca:\s*([^·\n]+)/i)?.[1]?.trim()||""
+    }));
     const payload=encodeURIComponent(JSON.stringify({storeId,items}));
     return source.replace('<!--CATALOG_DATA-->',()=>'<meta name="imeram-data" content="'+payload+'">');
   },[source,products,storeId]);
-  if(!source)return <div className="admin-card"><h2>Formato de IMERAM</h2>
-    <p>Selecciona IMERAM.html una vez en este navegador. Los datos de pago y el historial quedan en este dispositivo.</p>
-    <input aria-label="Instalar formato IMERAM" type="file" accept=".html" onChange={e=>{const file=e.target.files?.[0];if(file)void loadFormat(file);}}/>
-    <p role="status">{error}</p></div>;
-  return <iframe title="Cotizaciones de IMERAM" srcDoc={srcDoc} style={{width:"100%",height:"82vh",border:0,borderRadius:14}}/>;
-}
-
-async function isImeramFormat(html:string){
-  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(html));
-  return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,"0")).join("")==="9a44632769f79fb8299f9a41ba7a96474afd2a5b06f359252d7e1c45f362c551";
+  async function provision(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    const payload=String(new FormData(event.currentTarget).get("payload")||"").trim();
+    setBusy(true);setError("");
+    try{
+      await decodeImeramFormat(payload);
+      const r=await fetch(imeramFormatURL,{method:"POST",body:payload});
+      if(!r.ok)throw Error(String(r.status));
+      location.reload();
+    }catch(e){setError("No se pudo preparar la tienda. "+String(e));setBusy(false);}
+  }
+  if(setup)return <form className="admin-card" onSubmit={provision}><h2>Activar IMERAM</h2><p>Configuración inicial de los cinco productos, la portada, el logo y el formato privado de cotización con IGV incluido.</p><textarea name="payload" aria-label="Configuración privada de IMERAM" required spellCheck={false} rows={2}/><button disabled={busy} className="admin-primary">Activar catálogo y formato</button><p role="status">{error}</p></form>;
+  if(!source)return <p role="status">{error||"Cargando cotización…"}</p>;
+  return <iframe title="Cotizaciones de IMERAM" srcDoc={srcDoc} style={{width:"100%",height:"84vh",border:0,borderRadius:14}}/>;
 }
