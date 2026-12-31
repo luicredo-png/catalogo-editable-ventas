@@ -1,6 +1,7 @@
 export const CATALOG_DOMAIN = 'xn--micatlogo-41a.shop';
 export const WEBSITE_DOMAIN = 'sitioweb.shop';
 export const CATALOG_CREATOR = `creador.${CATALOG_DOMAIN}`;
+export const HARDWARE_GUIDE_HOST = `guiaferretera.${WEBSITE_DOMAIN}`;
 export const WEBSITE_CREATOR = `creador.${WEBSITE_DOMAIN}`;
 
 export function siteTenantFromHost(host: string) {

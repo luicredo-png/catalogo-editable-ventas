@@ -1,5 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
+import {HARDWARE_GUIDE_HOST} from '@/lib/creator-domains';
 const GuiaFerretera=dynamic(()=>import('./guia-ferretera'),{ssr:false});
 import {useEffect,useRef,useState,type ChangeEvent,type CSSProperties} from 'react';
 import {LandingGallery} from '../landing-gallery';
@@ -74,7 +75,7 @@ const editorSections=[
 export default function AccountingLandingPage({admin=false,demo=false}:{admin?:boolean;demo?:boolean}){
  const [content,setContent]=useState(defaultAccountingLanding);
  const [ferretera,setFerretera]=useState(false);
- useEffect(()=>setFerretera(!demo&&location.hostname==='guiaferretera.sitioweb.shop'),[demo]);
+ useEffect(()=>setFerretera(!demo&&location.hostname===HARDWARE_GUIDE_HOST),[demo]);
  const [loading,setLoading]=useState(admin),[saving,setSaving]=useState(false),[notice,setNotice]=useState('');
  const [dirty,setDirty]=useState(false),[loadFailed,setLoadFailed]=useState(false);
  const editorRef=useRef<HTMLElement>(null);
